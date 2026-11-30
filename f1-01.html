@@ -225,7 +225,7 @@ footer{border-top:6px solid var(--or);color:var(--soft);font-size:14px}
 
 <nav class="navbar" aria-label="Menú del módulo"><div class="navin">
   <a class="brand" href="./"><i>DACD</i><span>Fabric · F1-01</span></a>
-  <div class="nav"><a class="ext" href="./">← Mis módulos</a><a href="#inicio">Inicio</a><a href="#lecciones">Lecciones</a><a href="#simuladores">Simuladores</a><a href="#autoevaluacion">Autoevaluación</a><a href="#laboratorio">Laboratorio</a><a href="#insumos">Insumos</a></div>
+  <div class="nav"><a class="ext" href="./">← Mis cursos</a><a href="#inicio">Inicio</a><a href="#lecciones">Lecciones</a><a href="#simuladores">Simuladores</a><a href="#autoevaluacion">Autoevaluación</a><a href="#laboratorio">Laboratorio</a><a href="#insumos">Insumos</a></div>
 </div></nav>
 <header class="band top"><div class="wrap">
   <h1>Fabric de punta a punta: guía práctica del módulo F1-01</h1>
@@ -729,7 +729,7 @@ const RUTA=[
 ];
 function rutaObl(x,m,pf){if(pf==='Jefatura')return true;return x.p.includes(pf)&&(!m[3]||m[3]===pf)}
 function renderRuta(pf){pf=pf||'Otro';$('rutaPerfil').textContent='Perfil: '+pf;
-  $('rutaIntro').textContent=pf==='Jefatura'?'Como jefatura, todos los módulos son obligatorios para usted. Los disponibles se abren desde Mis módulos.':'Los módulos marcados como Obligatorio corresponden a su perfil. Los marcados como Opcional pertenecen a otro perfil: puede llevarlos si le interesan, pero no son requisito. Los disponibles se abren desde Mis módulos.';
+  $('rutaIntro').textContent=pf==='Jefatura'?'Como jefatura, todos los módulos son obligatorios para usted. Los disponibles se abren desde Mis cursos.':'Los módulos marcados como Obligatorio corresponden a su perfil. Los marcados como Opcional pertenecen a otro perfil: puede llevarlos si le interesan, pero no son requisito. Los disponibles se abren desde Mis cursos.';
   $('rutaList').innerHTML=RUTA.map(x=>{const ms=x.m.map(m=>[m,rutaObl(x,m,pf)]),todos=ms.every(z=>z[1]),ning=ms.every(z=>!z[1]);
     return `<div class="fase ${ning?'opc':''}"><h3>${esc(x.f)} <span class="tag ${todos?'ob':ning?'op':'mx'}">${todos?'Obligatorio':ning?'Opcional':'Mixto'}</span></h3><ol>${ms.map(([m,o])=>`<li class="${m[2]?'now':''}">${esc(m[0])} · ${esc(m[1])} <span class="tag ${o?'ob':'op'}">${o?'Obligatorio':'Opcional'}</span></li>`).join('')}</ol></div>`}).join('')}
 /* ===== Mis módulos ===== */
