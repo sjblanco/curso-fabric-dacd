@@ -22,6 +22,8 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F2B-03 · Entrenamiento y seguimiento con MLflow (científicos) | `f2b-03.html` (mods.f2b3) |
 | F2A-04 · Seguridad: permisos, RLS y etiquetas (analistas) | `f2a-04.html` (mods.f2a4) |
 | F2B-04 · Predicciones por lotes con un modelo desplegado (científicos) | `f2b-04.html` (mods.f2b4) |
+| F2A-05 · Modelos semánticos: DAX y Direct Lake | `f2a-05.html` (mods.f2a5) |
+| F2A-06 · Git y deployment pipelines | `f2a-06.html` (mods.f2a6) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 
