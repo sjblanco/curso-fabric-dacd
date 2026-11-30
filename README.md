@@ -13,6 +13,7 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F1-06 · Fundamentos de Fabric IQ | `f1-06.html` |
 | F1-07 · Real-Time Intelligence | `f1-07.html` |
 | F1-08 · SQL Database en Fabric | `f1-08.html` |
+| F1-INT · Examen y laboratorio integrador de Fundamentos | `f1-int.html` (datos en mods.f109) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 

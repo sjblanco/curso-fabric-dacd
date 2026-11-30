@@ -716,7 +716,7 @@ function code(){const s=summary(store),i=store.id||{};return 'AVANCE F1-01 | '+(
 $('meReport').onclick=()=>{const c=code();$('meCode').textContent=c;$('meCodeBox').hidden=false;try{navigator.clipboard.writeText(c).then(()=>{$('meCodeMsg').textContent='Resumen copiado.'},()=>{$('meCodeMsg').textContent='Copie el texto manualmente.'})}catch(e){$('meCodeMsg').textContent='Copie el texto manualmente.'}};
 /* ===== Ruta según perfil ===== */
 const RUTA=[
- {f:'1. Fundamentos',p:['Analista','Científico','Jefatura','Otro'],m:[['F1-01','Introducción a la analítica de punta a punta con Fabric'],['F1-02','Lakehouses en Fabric'],['F1-03','Data warehouses en Fabric'],['F1-04','Ciencia de datos en Fabric'],['F1-05','Modelos semánticos a escala'],['F1-06','Fundamentos de Fabric IQ'],['F1-07','Real-Time Intelligence'],['F1-08','SQL Database en Fabric']]},
+ {f:'1. Fundamentos',p:['Analista','Científico','Jefatura','Otro'],m:[['F1-01','Introducción a la analítica de punta a punta con Fabric'],['F1-02','Lakehouses en Fabric'],['F1-03','Data warehouses en Fabric'],['F1-04','Ciencia de datos en Fabric'],['F1-05','Modelos semánticos a escala'],['F1-06','Fundamentos de Fabric IQ'],['F1-07','Real-Time Intelligence'],['F1-08','SQL Database en Fabric'],['F1-INT','Examen y laboratorio integrador de Fundamentos']]},
  {f:'2A. Analistas (ruta DP-600)',p:['Analista','Jefatura'],m:[['F2A-01','Ingesta con Dataflows Gen2 y pipelines'],['F2A-02','Arquitectura medallion en el lakehouse'],['F2A-03','Consultas T-SQL en el warehouse'],['F2A-04','Seguridad: permisos, RLS y etiquetas'],['F2A-05','Modelos semánticos: DAX y Direct Lake'],['F2A-06','Git y deployment pipelines']]},
  {f:'2B. Científicos (data science y ML)',p:['Científico','Jefatura'],m:[['F2B-01','Exploración de datos con notebooks'],['F2B-02','Preprocesamiento con Data Wrangler'],['F2B-03','Entrenamiento y seguimiento con MLflow'],['F2B-04','Predicciones por lotes con un modelo desplegado']]},
  {f:'3. Caso aplicado DACD',p:['Analista','Científico','Jefatura'],m:[['F3-01','Modelo semántico de Captación',0,'Analista'],['F3-02','Modelo de clasificación con MLflow sobre Crédito',0,'Científico'],['F3-03','Demo interna al equipo']]},
@@ -816,7 +816,7 @@ onAuthStateChanged(auth,async u=>{
   sess(1);
   const email=(u.email||'').toLowerCase();
   let owner=null;try{owner=localStorage.getItem('f101owner')}catch(e){}
-  if(owner!==u.uid){try{localStorage.removeItem('f101');localStorage.removeItem('f102');localStorage.removeItem('f103');localStorage.removeItem('f104');localStorage.removeItem('f105');localStorage.removeItem('f106');localStorage.removeItem('f107');localStorage.removeItem('f108');localStorage.setItem('f101owner',u.uid)}catch(e){}if(owner!==null){location.reload();return}F.resetLocal()}
+  if(owner!==u.uid){try{localStorage.removeItem('f101');localStorage.removeItem('f102');localStorage.removeItem('f103');localStorage.removeItem('f104');localStorage.removeItem('f105');localStorage.removeItem('f106');localStorage.removeItem('f107');localStorage.removeItem('f108');localStorage.removeItem('f109');localStorage.setItem('f101owner',u.uid)}catch(e){}if(owner!==null){location.reload();return}F.resetLocal()}
   let admin=false;try{admin=(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){}
   try{if(sessionStorage.getItem('fabIn')!==u.uid){await updateDoc(doc(db,'participants',email),{ultimoIngreso:serverTimestamp()});sessionStorage.setItem('fabIn',u.uid)}}catch(e){}
   unsub=onSnapshot(doc(db,'participants',email),s=>{const p=s.data()||{};
