@@ -18,6 +18,8 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F2B-01 · Exploración de datos con notebooks (científicos) | `f2b-01.html` (mods.f2b1) |
 | F2A-02 · Arquitectura medallion en el lakehouse (analistas) | `f2a-02.html` (mods.f2a2) |
 | F2B-02 · Preprocesamiento con Data Wrangler (científicos) | `f2b-02.html` (mods.f2b2) |
+| F2A-03 · Consultas T-SQL en el warehouse (analistas) | `f2a-03.html` (mods.f2a3) |
+| F2B-03 · Entrenamiento y seguimiento con MLflow (científicos) | `f2b-03.html` (mods.f2b3) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 
