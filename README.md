@@ -16,6 +16,8 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F1-INT · Examen y laboratorio integrador de Fundamentos | `f1-int.html` (datos en mods.f109) |
 | F2A-01 · Ingesta con Dataflows Gen2 y pipelines (analistas) | `f2a-01.html` (mods.f2a1) |
 | F2B-01 · Exploración de datos con notebooks (científicos) | `f2b-01.html` (mods.f2b1) |
+| F2A-02 · Arquitectura medallion en el lakehouse (analistas) | `f2a-02.html` (mods.f2a2) |
+| F2B-02 · Preprocesamiento con Data Wrangler (científicos) | `f2b-02.html` (mods.f2b2) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 
