@@ -165,6 +165,11 @@ a.mod:hover{border-color:var(--or)}.mod.cur{border-color:var(--or);background:va
 .fase{background:var(--panel);border-radius:14px;padding:14px 16px}
 .fase h3{color:var(--pu);margin-bottom:8px}
 .fase ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.fase .tag{display:inline-block;margin-left:6px;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;vertical-align:middle}
+.fase .tag.ob{background:var(--or);color:#fff}
+.fase .tag.op{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.fase .tag.mx{background:transparent;color:var(--pu);border:1px solid var(--pu)}
+.fase.opc{opacity:.85}
 .fase li.now{font-weight:700}
 .fase li.now::after{content:'actual';margin-left:8px;background:var(--or);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
 .est{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
@@ -722,10 +727,11 @@ const RUTA=[
  {f:'3. Caso aplicado DACD',p:['Analista','Científico','Jefatura'],m:[['F3-01','Modelo semántico de Captación',0,'Analista'],['F3-02','Modelo de clasificación con MLflow sobre Crédito',0,'Científico'],['F3-03','Demo interna al equipo']]},
  {f:'4. Certificación',p:['Analista','Jefatura'],m:[['F4-01','Repaso con la guía de estudio DP-600'],['F4-02','Examen DP-600']]}
 ];
+function rutaObl(x,m,pf){if(pf==='Jefatura')return true;return x.p.includes(pf)&&(!m[3]||m[3]===pf)}
 function renderRuta(pf){pf=pf||'Otro';$('rutaPerfil').textContent='Perfil: '+pf;
-  const fs=RUTA.filter(x=>x.p.includes(pf));
-  $('rutaIntro').textContent=pf==='Jefatura'?'Como jefatura ve la ruta completa de ambos perfiles. Este material cubre el módulo marcado como actual.':'Estos son los módulos que le corresponden según su perfil. Este material cubre el módulo marcado como actual.';
-  $('rutaList').innerHTML=fs.map(x=>`<div class="fase"><h3>${esc(x.f)}</h3><ol>${x.m.filter(m=>!m[3]||pf==='Jefatura'||m[3]===pf).map(m=>`<li class="${m[2]?'now':''}">${esc(m[0])} · ${esc(m[1])}</li>`).join('')}</ol></div>`).join('')}
+  $('rutaIntro').textContent=pf==='Jefatura'?'Como jefatura, todos los módulos son obligatorios para usted. Los disponibles se abren desde Mis módulos.':'Los módulos marcados como Obligatorio corresponden a su perfil. Los marcados como Opcional pertenecen a otro perfil: puede llevarlos si le interesan, pero no son requisito. Los disponibles se abren desde Mis módulos.';
+  $('rutaList').innerHTML=RUTA.map(x=>{const ms=x.m.map(m=>[m,rutaObl(x,m,pf)]),todos=ms.every(z=>z[1]),ning=ms.every(z=>!z[1]);
+    return `<div class="fase ${ning?'opc':''}"><h3>${esc(x.f)} <span class="tag ${todos?'ob':ning?'op':'mx'}">${todos?'Obligatorio':ning?'Opcional':'Mixto'}</span></h3><ol>${ms.map(([m,o])=>`<li class="${m[2]?'now':''}">${esc(m[0])} · ${esc(m[1])} <span class="tag ${o?'ob':'op'}">${o?'Obligatorio':'Opcional'}</span></li>`).join('')}</ol></div>`}).join('')}
 /* ===== Mis módulos ===== */
 const MODS=[{id:'f101',c:'F1-01',t:'Introducción a la analítica de punta a punta',url:'#como',cur:1},{id:'f102',c:'F1-02',t:'Lakehouses en Fabric',url:'f1-02.html'},{id:'f103',c:'F1-03',t:'Data warehouses en Fabric'},{id:'f104',c:'F1-04',t:'Ciencia de datos en Fabric'}];
 function renderModulos(mods){mods=mods||{};const own=summary(store).pct;
