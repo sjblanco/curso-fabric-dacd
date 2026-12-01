@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo F3-03 · Demo interna al equipo</title>
+<script>try{if(localStorage.getItem("fabSession"))document.documentElement.classList.add("hasSession")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday learning: a practice workbook for the DACD team
+   IDEA a star-schema workbench: sort flat columns into facts and dimensions
+   PICTURE live explorer where a CSV becomes a Delta table and the SQL endpoint answers
+   COLOUR Banco Popular: white ground, orange #F47920 leads, purple #7C51A1 supports, green/yellow for feedback
+   TYPE Montserrat 800 display + Source Sans 3 text
+   LAYOUT title over the lake simulator full width; then guide, three simulators, quiz, lab checklist, resources; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121b);--ink:light-dark(#2a2530,#f1eef5);--soft:light-dark(#666666,#b9b2c4);--panel:light-dark(#EDEEF4,#231d2b);--line:light-dark(#d9dbe6,#3a3245);--or:#F47920;--pu:light-dark(#7C51A1,#b48fdc);--gr:light-dark(#3f8f2a,#8fd877);--grbg:light-dark(#e6f5df,#1d3318);--rd:light-dark(#b3261e,#ff8a80);--rdbg:light-dark(#fbe4e2,#3a1a18);--ye:#FAA61A;--orbg:light-dark(#fff1e6,#3a2414);--pubg:light-dark(#f1eaf8,#2a1f38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
+h3{font-size:18px;font-weight:600}
+p{margin:.4em 0 .8em;max-width:70ch}
+a{color:var(--pu)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--orbg);border-bottom:6px solid var(--or)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-weight:600}
+.nav a{text-decoration:none;color:var(--ink);border-bottom:2px solid var(--or);padding:4px 0}
+.navbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--or);box-shadow:0 2px 10px rgba(60,30,90,.06)}
+.navin{display:flex;align-items:center;gap:16px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px)}
+.brand{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:800 15px Montserrat,sans-serif;white-space:nowrap}
+.brand i{font-style:normal;background:var(--pu);color:#fff;border-radius:7px;padding:3px 8px;font-size:13px}
+.navbar .nav{margin:0;padding:0;flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:4px}
+.navbar .nav a{flex:none;border:0;border-radius:8px;padding:8px 10px;font-size:15px;white-space:nowrap}
+.navbar .nav a:hover{background:var(--orbg)}
+@media(max-width:600px){.navin{gap:10px}.brand span{display:none}}
+
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:22px;align-items:stretch}
+@media(max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.white{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+button{font:inherit;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+.engines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.eng{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;text-align:left;min-height:64px}
+.eng b{display:block;font-family:Montserrat,sans-serif;font-size:15px}
+.eng span{font-size:14px;color:var(--soft)}
+.eng[aria-pressed=true]{border-color:var(--or);background:var(--orbg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+.lake{position:relative;min-height:330px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,light-dark(#f7f2fb,#211a2a),light-dark(#e9ddf4,#2b1f3a))}
+.lake svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--soft);font-size:14px}
+.kpi strong{font:800 clamp(24px,3vw,30px) Montserrat,sans-serif;white-space:nowrap}
+pre{background:light-dark(#2a2530,#0f0c13);color:#f4eefa;border-radius:12px;padding:14px;overflow-x:auto;font-size:14px;margin:10px 0 0}
+.note{font-size:14px;color:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card h3{color:var(--pu);margin-bottom:6px}
+.card p{margin:0;font-size:16px}
+.alt{background:var(--panel)}
+.alt .card,.alt .white{background:var(--bg)}
+.obj{counter-reset:o;list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0}
+.obj li{counter-increment:o;display:grid;grid-template-columns:2.2em 1fr;align-items:start}
+.obj li::before{content:counter(o);font:800 22px Montserrat,sans-serif;color:var(--or)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700}
+.scroll{overflow-x:auto}
+.ok{color:var(--gr);font-weight:700}.no{color:var(--rd);font-weight:700}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choices button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600}
+.choices button.right{border-color:var(--gr);background:var(--grbg)}
+.choices button.wrong{border-color:var(--rd);background:var(--rdbg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;display:none}
+.fb.show{display:block}.fb.good{background:var(--grbg)}.fb.bad{background:var(--rdbg)}
+.scen{display:grid;gap:14px;margin-top:16px}
+.scen .white h3{margin-bottom:4px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--or);width:0;transition:width .4s}
+.q{display:none}.q.on{display:block}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.btn{border:0;background:var(--pu);color:#fff;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:700}
+.btn.sec{background:transparent;color:var(--pu);border:2px solid var(--pu)}
+.check{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.check li{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.check label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:12px;cursor:pointer}
+@media(max-width:600px){.check details.sub{padding-left:12px!important}}
+.check input{width:22px;height:22px;accent-color:var(--or);margin-top:3px}
+.check b{display:block}
+.check span{font-size:15px;color:var(--soft)}
+.glos{display:grid;grid-template-columns:minmax(9em,max-content) 1fr;gap:6px 18px;margin:12px 0 0}
+.glos dt{font-weight:700;color:var(--pu)}.glos dd{margin:0}
+@media(max-width:600px){.glos{grid-template-columns:1fr}.glos dd{margin-bottom:8px}table{font-size:13px}th,td{padding:6px 4px}}
+.steps{padding-left:1.3em;margin:10px 0 0;display:grid;gap:8px}
+.steps li::marker{color:var(--or);font-weight:800}
+.lesidx{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.lesidx a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.lesidx a.done{border-color:var(--gr);background:var(--grbg)}
+.les{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin-bottom:18px;scroll-margin-top:72px}
+.les header{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-bottom:10px}
+.num{width:48px;height:48px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font:800 20px Montserrat,sans-serif}
+.les .goal{color:var(--soft);margin:2px 0 0;font-size:16px}
+.lbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;margin-top:8px}
+@media(max-width:760px){.lbody{grid-template-columns:minmax(0,1fr)}}
+.lbody p{max-width:none}
+.box{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:16px}
+.box b{display:block;font-family:Montserrat,sans-serif;font-size:14px;margin-bottom:4px}
+.box.an{background:var(--pubg)}.box.an b{color:var(--pu)}
+.box.dacd{background:var(--orbg)}.box.dacd b{color:light-dark(#b8560f,#ffb27a)}
+.box.err{background:var(--panel)}
+.keys{margin:6px 0 0;padding-left:1.2em}.keys li{margin-bottom:4px}
+.mc{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.mc p{font-weight:600;margin:0}
+.howto{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--pu);border-radius:12px;padding:14px 16px;margin:14px 0}
+.alt .howto{background:var(--bg)}
+.howto h3{font-size:16px;margin-bottom:6px}
+.howto ol{margin:0;padding-left:1.3em}
+.howto .end{margin:8px 0 0;font-size:16px}
+details.sub{margin-top:6px}
+details.sub summary{cursor:pointer;color:var(--pu);font-weight:600;font-size:15px;min-height:32px}
+details.sub ol{margin:6px 0 0;padding-left:1.3em;font-size:15px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.me{padding-block:16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mehead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.mehead .note{margin:2px 0 0}
+.perf{display:flex;gap:8px;align-items:center;font-weight:600}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.meparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:10px}
+.mp{background:var(--panel);border-radius:10px;padding:8px 12px}
+.mp small{display:block;color:var(--soft);font-size:14px}
+.mp strong{font:800 20px Montserrat,sans-serif;white-space:nowrap}
+.mp .bar{height:8px;margin:4px 0 0}
+.mp.tot{background:var(--orbg)}
+.pbar{display:flex;align-items:center;gap:8px}.pbar .bar{flex:1;margin:0;min-width:3em}.pbar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fl{display:block;font-weight:600;margin:10px 0 4px}
+.in{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.idrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:0 14px}
+body.locked:not(.booting)>:not(#gate):not(script){display:none!important}
+body.booting #gate{display:none!important}
+html:not(.hasSession) body.booting>:not(#bootMsg):not(script){display:none!important}
+#bootMsg{display:none}
+html:not(.hasSession) body.booting #bootMsg{display:grid;place-items:center;min-height:100svh;color:var(--soft);font:600 17px "Source Sans 3",sans-serif;background:linear-gradient(160deg,var(--orbg),var(--pubg))}
+#gate{display:none}
+body.locked:not(.booting) #gate{display:grid;min-height:100svh;place-items:center;padding:24px 16px;background:linear-gradient(160deg,var(--orbg),var(--pubg))}
+.gcard{width:min(460px,100%);background:var(--bg);border-radius:18px;padding:clamp(20px,4vw,32px);border-top:8px solid var(--or);box-shadow:0 10px 30px rgba(60,30,90,.12)}
+.gtop{margin-bottom:16px}
+.gmark{display:inline-block;background:var(--pu);color:#fff;font:800 14px Montserrat,sans-serif;padding:4px 10px;border-radius:8px;margin-bottom:10px}
+.pill{display:inline-block;background:var(--pubg);color:var(--pu);border-radius:999px;padding:3px 12px;font-weight:700}
+.rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:14px}
+.fase{background:var(--panel);border-radius:14px;padding:14px 16px}
+.fase h3{color:var(--pu);margin-bottom:8px}
+.fase ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.fase li.now{font-weight:700}
+.fase li.now::after{content:'actual';margin-left:8px;background:var(--or);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.est{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.est.Pendiente{background:light-dark(#fff4d6,#3a3010);color:light-dark(#8a5a00,#ffd479)}.est.Aprobado{background:var(--grbg);color:var(--gr)}.est.Rechazado{background:var(--rdbg);color:var(--rd)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-weight:600;cursor:pointer}
+.mini.ok{color:var(--gr);border-color:var(--gr)}.mini.no{color:var(--rd);border-color:var(--rd)}
+.lnk{border:0;background:none;color:var(--pu);font:inherit;font-weight:600;padding:8px 0;min-height:40px;text-decoration:underline;cursor:pointer}
+.lmsg{min-height:1.4em;margin:10px 0 0;font-size:15px}.lmsg.err{color:var(--rd)}.lmsg.ok{color:var(--gr)}
+footer{border-top:6px solid var(--or);color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.pulse{animation:none!important}}
+.pulse{animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+
+.back{font-weight:700;color:var(--pu);text-decoration:none}
+.lh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lhcol{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:170px}
+.lhh{font:800 15px Montserrat,sans-serif;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lhi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:6px;min-height:44px;font:inherit;font-size:15px;overflow-wrap:anywhere}
+button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}.lhi.tb{border-color:var(--gr);background:var(--grbg)}
+.ft{flex:none;font-size:12px;font-weight:700;background:var(--pubg);color:var(--pu);border-radius:6px;padding:1px 6px}
+#sqlOut{min-height:120px;white-space:pre-wrap}
+/* pestañas */
+[data-tab][hidden]{display:none!important}
+.navbar .nav a.act{background:var(--or);color:#fff}
+.navbar .nav a.ext{color:var(--pu)}
+.top.compact{padding-block:18px}
+.top.compact h1{font-size:clamp(24px,3vw,32px)}
+.top.compact .lead{display:none}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.subnav a{flex:none;text-decoration:none;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
+.subnav a.act{border-color:var(--or);background:var(--orbg)}
+.subnav a .ok{color:var(--gr)}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pager a{text-decoration:none}
+.pager .btn{display:inline-flex;align-items:center}
+.tabnext{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.tabnext a{text-decoration:none;font-weight:700;color:var(--pu);padding:10px 0;min-height:44px}
+.tabnext a.nx{margin-left:auto;background:var(--pu);color:#fff;border-radius:10px;padding:10px 18px}
+
+
+.stc{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.stc .choices{display:flex;flex-wrap:wrap;gap:6px}
+#sim1 .sim{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:1000px){#sim1 .sim{grid-template-columns:minmax(0,1fr)}}
+.stc code{font-size:14px;overflow-wrap:anywhere}.stc .choices{margin:0}.stc .choices button{padding:6px 10px;min-height:38px;font-size:14px}
+.stc.done code{color:var(--gr);font-weight:700}
+
+.star{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stb{background:var(--bg);border:2px solid var(--pu);border-radius:10px;padding:8px;font-size:13px;min-height:84px;display:flex;flex-direction:column;gap:3px}
+.stb b{font:800 13px Montserrat,sans-serif;color:var(--pu);overflow-wrap:anywhere}.stb.f{border-color:var(--or);background:var(--orbg)}.stb.f b{color:light-dark(#b8560f,#ffb27a)}
+.stb span{overflow-wrap:anywhere}
+#stSql{white-space:pre-wrap;font-size:13px}
+
+.relopt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#flBtns .mini{text-align:left}
+#sim1 .sim{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){#sim1 .sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="locked booting">
+<div id="bootMsg" role="status">Cargando…</div>
+<div id="gate">
+  <div class="gcard">
+    <div class="gtop"><span class="gmark">DACD</span><h1 style="font-size:clamp(26px,4vw,36px)">Ruta de conocimiento Microsoft Fabric</h1><p class="note" style="margin:6px 0 0">Módulo F3-03 · · Demo interna al equipo</p></div>
+    <form id="gForm" autocomplete="on">
+      <label class="fl" for="gEmail">Correo institucional</label><input class="in" id="gEmail" type="email" autocomplete="username" required>
+      <label class="fl" for="gPass">Contraseña</label><input class="in" id="gPass" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="btn" id="gBtn" style="margin-top:16px;width:100%">Ingresar</button>
+      <p class="lmsg" id="gMsg" role="status"></p>
+      <p class="note">¿Todavía no tiene cuenta? <a href="./">Regístrese en la página principal del curso</a>.</p>
+    </form>
+    <div id="gWait" hidden>
+      <h3 id="gWaitT">Solicitud pendiente</h3>
+      <p id="gWaitP">Su registro está pendiente de aprobación por la administración del curso.</p>
+      <button class="btn sec" id="gOther">Salir</button>
+    </div>
+  </div>
+</div>
+
+<nav class="navbar" aria-label="Menú del módulo"><div class="navin">
+  <a class="brand" href="./"><i>DACD</i><span>Fabric · F3-03</span></a>
+  <div class="nav"><a class="ext" href="./">← Mis cursos</a><a href="#inicio">Inicio</a><a href="#lecciones">Lecciones</a><a href="#simuladores">Simuladores</a><a href="#autoevaluacion">Autoevaluación</a><a href="#laboratorio">Laboratorio</a><a href="#insumos">Insumos</a></div>
+</div></nav>
+<header class="band top"><div class="wrap">
+  <h1>Demo interna al equipo: guía del módulo F3-03</h1>
+  <p class="lead">En pareja, analista y científico integran sus trabajos del F3-01 y F3-02 en una solución de punta a punta y la presentan al equipo DACD en una demo de 15 minutos: problema, solución, demostración en vivo, resultados, riesgos y próximos pasos.</p>
+</div></header>
+
+
+<section class="band me" aria-label="Su avance"><div class="wrap mebox">
+  <div class="mehead"><div><h3 id="meName">Su avance en el F3-03</h3><p class="note" id="meSync">Conectando…</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="perf">Perfil: <b class="pill" id="mePerfilTxt">—</b></span><button class="btn sec" id="meOut">Salir</button></div></div>
+  <div class="meparts" id="meParts"></div>
+</div></section>
+
+<section class="band" id="como" data-tab="inicio"><div class="wrap">
+  <h2>Cómo usar este material</h2>
+  <div class="sim" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));margin-top:10px">
+    <div class="card">
+      <h3>Lo que debe lograr al terminar</h3>
+      <ol class="obj">
+        <li><span>Integrar un modelo de ML con un modelo semántico y un reporte en Fabric.</span></li>
+        <li><span>Estructurar una demo técnica con mensaje claro y valor de negocio.</span></li>
+        <li><span>Adaptar la presentación a la audiencia y manejar preguntas e imprevistos.</span></li>
+        <li><span>Dar y recibir retroalimentación con una rúbrica.</span></li>
+        <li><span>Cerrar con lecciones aprendidas y un backlog priorizado.</span></li>
+      </ol>
+      <p class="note">Obligatorio para todo el equipo y la jefatura. Requiere haber completado el F3-01 (analista) o el F3-02 (científico).</p>
+    </div>
+    <div class="card">
+      <h3>Ruta sugerida (unas 6 horas en una semana)</h3>
+      <ol class="steps">
+        <li><b>Recorra las 7 lecciones</b> (45 min).</li>
+        <li><b>Haga los 4 simuladores</b> (30 min).</li>
+        <li><b>Responda la autoevaluación</b> (15 min). Meta: 8 de 10.</li>
+        <li><b>Integre y prepare la demo en pareja</b> (3 horas).</li>
+        <li><b>Ensaye, presente y cierre</b> (90 min), en la sesión que agende la jefatura.</li>
+      </ol>
+      <p class="note">La demo usa los datos de ensayo. Si muestra resultados del caso real, debe contar con la aprobación de la jefatura y no exponer datos de clientes.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="guia" data-tab="lecciones"><div class="wrap">
+  <div class="qhead"><h2>Lecciones guiadas</h2><span class="note" id="lesScore"></span></div>
+  <div class="bar" aria-hidden="true"><i id="lesBar"></i></div>
+  <p>Cada lección explica un concepto en lenguaje sencillo y lo conecta con el trabajo de la DACD. Lea en orden.</p>
+  <div class="lesidx" id="lesIdx"></div>
+  <div id="lessons"></div>
+</div></section>
+
+<section class="band" data-tab="simuladores"><div class="wrap">
+  <h2>Simuladores</h2>
+  <p>Practique cada concepto con las manos. Haga los cuatro simuladores en orden; cada uno trae instrucciones y la conclusión a la que debe llegar.</p>
+  <div class="subnav" id="simNav"></div>
+</div></section>
+<section class="band alt" id="sim1" data-tab="simuladores" data-sub="s1" data-label="Estructura de la demo"><div class="wrap">
+  <h2>Simulador 1. Ordene la demo</h2>
+  <p>Toque las partes de una demo de 15 minutos en el orden recomendado.</p>
+  <div class="sim">
+    <div class="panel"><h3>Partes disponibles</h3><div class="relopt" id="flBtns"></div><p class="fb" id="flFb"></p></div>
+    <div class="panel"><h3>Su demo</h3><ol id="flOut" class="steps"></ol></div>
+  </div>
+  <div class="howto">
+    <h3>Cómo usar este simulador</h3>
+    <ol>
+      <li>Elija la primera parte; si no es la correcta, lea la pista.</li>
+      <li>Complete las 7 partes.</li>
+    </ol>
+    <p class="end"><b>Conclusión:</b> se empieza por el problema y el mensaje, no por la herramienta; la demostración en vivo va en el centro; se cierra con resultados, riesgos y una petición concreta.</p>
+  </div>
+</div></section>
+
+<section class="band" id="sim2" data-tab="simuladores" data-sub="s2" data-label="Audiencia"><div class="wrap">
+  <h2>Simulador 2. Adapte el mensaje a la audiencia</h2>
+  <p>Elija el énfasis adecuado para cada audiencia o situación.</p>
+  <div class="bar" aria-hidden="true"><i id="s2Bar"></i></div><p class="note" id="s2Score"></p>
+  <div class="scen" id="s2"></div>
+</div></section>
+
+<section class="band alt" id="sim3" data-tab="simuladores" data-sub="s3" data-label="Imprevistos"><div class="wrap">
+  <h2>Simulador 3. Imprevistos durante la demo</h2>
+  <p>Elija la mejor reacción.</p>
+  <div class="bar" aria-hidden="true"><i id="s3Bar"></i></div><p class="note" id="s3Score"></p>
+  <div class="scen" id="s3"></div>
+</div></section>
+
+<section class="band" id="sim4" data-tab="simuladores" data-sub="s4" data-label="Rúbrica"><div class="wrap">
+  <h2>Simulador 4. Califique con la rúbrica</h2>
+  <p>Cada comentario del evaluador corresponde a un criterio de la rúbrica. Elija cuál.</p>
+  <div class="howto"><h3>Criterios de la rúbrica (20 puntos cada uno)</h3><ol>
+    <li><b>Problema y valor:</b> qué decisión mejora y para quién.</li>
+    <li><b>Solidez técnica:</b> datos, modelo y cifras validadas.</li>
+    <li><b>Integración:</b> las piezas funcionan juntas en Fabric.</li>
+    <li><b>Gobierno y seguridad:</b> accesos, datos sensibles, documentación.</li>
+    <li><b>Comunicación:</b> claridad, tiempo y respuestas.</li>
+  </ol></div>
+  <div class="bar" aria-hidden="true"><i id="s4Bar"></i></div><p class="note" id="s4Score"></p>
+  <div class="scen" id="s4"></div>
+</div></section>
+
+<section class="band alt" id="quiz" data-tab="autoevaluacion"><div class="wrap">
+  <h2>Autoevaluación: 10 preguntas</h2>
+  <div class="white">
+    <div class="qhead"><h3 id="qNum"></h3><span class="note" id="qPts"></span></div>
+    <div class="bar" aria-hidden="true"><i id="qBar"></i></div>
+    <div id="qBox"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn sec" id="qPrev">Anterior</button><button class="btn" id="qNext">Siguiente</button><button class="btn sec" id="qReset">Reiniciar</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="lab" data-tab="laboratorio"><div class="wrap">
+  <h2>Laboratorio del caso: integrar y presentar</h2>
+  <p>El científico publica las predicciones del F3-02 como tabla oro; el analista las lleva a un modelo semántico y a una página de reporte, aplicando lo del F3-01. Luego preparan, ensayan y presentan la demo. Abra cada paso para ver cómo se ve en Fabric y el resultado esperado.</p>
+  <div class="bar" aria-hidden="true"><i id="lBar"></i></div><p class="note" id="lScore"></p>
+  <div class="copyrow"><h3>Código de integración (Python, datos de ensayo)</h3><button class="btn sec" id="csvCopy">Copiar código</button></div>
+  <pre id="csv"># Celda del científico: guardar las predicciones de prueba (2025) como tabla oro
+# (continúa el notebook nb_mora del F3-02, con pipe y te ya definidos)
+import numpy as np
+from pyspark.sql import functions as F
+prob = pipe.predict_proba(te[num + cat])[:, 1]
+corte = float(np.quantile(prob, 0.85))
+pred = te[["credito_id", "producto", "sector", "mora_90"]].assign(
+    probabilidad=prob.round(4), marca_revision=(prob &gt;= corte).astype(int))
+(spark.createDataFrame(pred)
+   .withColumn("version_modelo", F.lit(1))
+   .withColumn("fecha_puntuacion", F.current_date())
+   .write.mode("overwrite").format("delta").saveAsTable("oro_pred_mora"))
+print(round(corte, 3), int(pred.marca_revision.sum()), len(pred))</pre>
+  <p class="note" id="csvMsg">Usa el pipeline y los datos de prueba del F3-02. Resultado esperado: corte 0,72, 89 solicitudes marcadas de 591.</p>
+  <ul class="check" id="labList"></ul>
+  <button class="btn sec" id="lReset" style="margin-top:14px">Reiniciar checklist</button>
+</div></section>
+
+<section class="band alt" id="insumos" data-tab="insumos"><div class="wrap">
+  <h2>Insumos adicionales</h2>
+  <div class="sim" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr))">
+    <div class="card">
+      <h3>Guion de 15 minutos</h3>
+      <ol>
+        <li><b>Problema y mensaje</b> (2 min): una frase con la decisión que mejora.</li>
+        <li><b>Arquitectura</b> (2 min): una sola diapositiva, de la fuente al reporte.</li>
+        <li><b>Demo en vivo</b> (6 min): datos oro, experimento, modelo semántico, reporte.</li>
+        <li><b>Resultados y validación</b> (2 min): cifras y cómo se validaron.</li>
+        <li><b>Riesgos y gobierno</b> (1 min): accesos, equidad, limitaciones.</li>
+        <li><b>Próximos pasos y petición</b> (2 min): qué necesitan y de quién.</li>
+      </ol>
+      <h3 style="margin-top:14px">Recursos</h3>
+      <ul>
+        <li>Plantilla institucional de presentaciones de Banco Popular (fondo claro, colores oficiales y diapositiva de cierre).</li>
+        <li>Fichas del modelo del F3-01 y F3-02.</li>
+        <li>Rúbrica de esta página.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Glosario rápido</h3><dl class="glos" id="glos"></dl></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">DACD · Banco Popular · Ruta de conocimiento Microsoft Fabric, fase 3, módulo F3-03. Los contenidos resumen la documentación pública de Microsoft Learn; ante cualquier diferencia, manda la fuente oficial.</div></footer>
+<script src="lab-f303.js?v=1"></script>
+<script src="labvis.js?v=3"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='f303';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+['les','lab','qa','lq'].forEach(k=>{S[k]=S[k]||{}});S.sims=S.sims||{};['s1','s2','s3','s4'].forEach(k=>{S.sims[k]=S.sims[k]||{}});
+if(!S.intentos)S.intentos={};['qz'].forEach(k=>{S.intentos[k]=S.intentos[k]||[]});['lq','sim'].forEach(k=>{S.intentos[k]=S.intentos[k]||{}});
+const bump=(o,k)=>{o[k]=(o[k]||0)+1};
+const bumpSim=(s,i)=>{const m=S.intentos.sim;m[s]=m[s]||{};bump(m[s],i)};
+let pushRemote=()=>{},remoteT=null;
+const cnt=o=>Object.values(o||{}).filter(Boolean).length;
+const N={les:7,sim:4,qz:10,lab:10};
+function simsDone(sm){sm=sm||{};let n=0;if(cnt(sm.s1)>=7)n++;if(cnt(sm.s2)>=5)n++;if(cnt(sm.s3)>=5)n++;if(cnt(sm.s4)>=5)n++;return n}
+function summary(d){d=d||{};const les=cnt(d.les),sim=simsDone(d.sims),qn=Object.keys(d.qa||{}).length,qs=Object.keys(d.qa||{}).filter(k=>QZ[k]&&d.qa[k]===QZ[k][2]).length,lb=cnt(d.lab);return{les,sim,qn,qs,lb,pct:Math.round((les+sim+qn+lb)/(N.les+N.sim+N.qz+N.lab)*100)}}
+const pbar=(v,t)=>`<div class="bar"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`;
+function myProg(){const s=summary(S);
+  $('meParts').innerHTML=[['Lecciones',s.les,N.les],['Simuladores',s.sim,N.sim],['Preguntas respondidas',s.qn,N.qz],['Laboratorio',s.lb,N.lab]].map(p=>`<div class="mp"><small>${p[0]}</small><strong>${p[1]} / ${p[2]}</strong>${pbar(p[1],p[2])}</div>`).join('')+`<div class="mp tot"><small>Avance del módulo</small><strong>${s.pct}%</strong>${pbar(s.pct,100)}</div>`}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}myProg();clearTimeout(remoteT);remoteT=setTimeout(()=>pushRemote(),900)};
+const sync=t=>{$('meSync').textContent=t};
+
+/* ===== Simulador 1: estructura de la demo ===== */
+const FLP=['Problema y mensaje en una frase','Arquitectura de la solución en una diapositiva','Demo en vivo: datos, modelo y reporte','Resultados y cómo se validaron','Riesgos, gobierno y limitaciones','Próximos pasos y petición concreta','Preguntas del equipo'];
+const FLH=['Empiece por el problema: por qué importa.','Después, el mapa: cómo encajan las piezas.','Con el mapa claro, muestre la solución funcionando.','Tras la demo, las cifras y su validación.','Antes de cerrar, sea transparente con los riesgos.','Cierre con lo que necesita para avanzar.','Las preguntas van al final.'];
+const FLO=[2,5,0,6,3,1,4];
+function drawFl(){const st=S.sims.s1;
+  $('flBtns').innerHTML=FLO.filter(i=>!st[i]).map(i=>`<button class="mini" data-s="${i}">${esc(FLP[i])}</button>`).join('')||'<p class="note">Demo completa.</p>';
+  $('flOut').innerHTML=FLP.filter((p,i)=>st[i]).map(p=>`<li>${esc(p)}</li>`).join('')||'<li class="note">Elija la primera parte.</li>'}
+$('flBtns').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s,st=S.sims.s1,k=FLP.filter((p,j)=>st[j]).length,f=$('flFb');
+  if(i===k){st[i]=1;f.className='fb show good';f.textContent='Bien.';save();drawFl()}
+  else{f.className='fb show bad';f.textContent=FLH[k];bumpSim('s1',k);save()}});
+drawFl();
+
+/* ===== Simuladores 2 a 4 (motor de opciones) ===== */
+const SIMS={
+ s2:{opts:['Valor y decisión','Detalle técnico','Riesgo y control','Uso práctico','Esfuerzo y recursos'],items:[
+  ['La Dirección pregunta: “¿para qué nos sirve esto?”','Valor y decisión','Qué decisión mejora y cuánto.'],
+  ['Otros científicos quieren saber por qué la logística ganó al boosting.','Detalle técnico','Métricas, sobreajuste y validación fuera del tiempo.'],
+  ['Cumplimiento pregunta cómo se protegen los datos y si el modelo discrimina.','Riesgo y control','RLS, datos excluidos y revisión de equidad.'],
+  ['Las jefaturas de oficina quieren saber qué verán el lunes.','Uso práctico','La página del reporte y cómo leerla.'],
+  ['La jefatura evalúa si llevarlo a producción el próximo trimestre.','Esfuerzo y recursos','Qué falta, cuánto tiempo y quién.']]},
+ s3:{opts:['Pasar al plan B','Comprometer la respuesta','Mostrar la validación','Registrarlo en el backlog','Saltar a conclusiones'],items:[
+  ['La capacidad de prueba está pausada y el reporte no carga.','Pasar al plan B','Capturas o video preparados de antemano.'],
+  ['Le preguntan algo que no sabe responder con certeza.','Comprometer la respuesta','“Lo verifico y lo envío mañana”: no improvise cifras.'],
+  ['Alguien duda de que el saldo de cierre sea correcto.','Mostrar la validación','La comparación con la cifra oficial de la ficha.'],
+  ['Un compañero propone agregar una variable nueva al modelo.','Registrarlo en el backlog','Se agradece y se prioriza después.'],
+  ['Quedan 2 minutos y faltan tres diapositivas.','Saltar a conclusiones','Resultados y petición son lo esencial.']]},
+ s4:{opts:['Problema y valor','Solidez técnica','Integración','Gobierno y seguridad','Comunicación'],items:[
+  ['“No quedó claro qué decisión cambia con esta solución.”','Problema y valor','El mensaje debe estar en el primer minuto.'],
+  ['“El saldo del reporte no se comparó con la cifra contable.”','Solidez técnica','Falta validación.'],
+  ['“Las predicciones viven en el notebook; el reporte no las usa.”','Integración','Las piezas deben conectarse en Fabric.'],
+  ['“El reporte muestra cédulas sin máscara a todo el equipo.”','Gobierno y seguridad','Datos sensibles expuestos.'],
+  ['“Se pasaron 8 minutos y no hubo tiempo para preguntas.”','Comunicación','Manejo del tiempo.']]}
+};
+function drawSim(k){const sm=SIMS[k],done=S.sims[k];
+  $(k).innerHTML=sm.items.map((it,i)=>`<div class="white"><h3>${esc(it[0])}</h3><div class="choices" data-s="${k}" data-i="${i}">${sm.opts.map(o=>`<button data-o="${esc(o)}" class="${done[i]&&o===it[1]?'right':''}" ${done[i]&&o!==it[1]?'disabled':''}>${esc(o)}</button>`).join('')}</div><div class="fb ${done[i]?'show good':''}" id="${k}f${i}">${done[i]?'Correcto. '+esc(it[2]):''}</div></div>`).join('');
+  simProg(k)}
+function simProg(k){const n=cnt(S.sims[k]),t=SIMS[k].items.length;$(k+'Bar').style.width=(n/t*100)+'%';$(k+'Score').textContent=n+' de '+t+' correctas'+(n===t?'. ¡Completo!':'')}
+['s2','s3','s4'].forEach(k=>{drawSim(k);$(k).addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const g=b.parentElement,i=+g.dataset.i,it=SIMS[k].items[i],ok=b.dataset.o===it[1],f=$(k+'f'+i);
+  if(ok){g.querySelectorAll('button').forEach(x=>{x.className=x===b?'right':'';x.disabled=x!==b});S.sims[k][i]=1;f.className='fb show good';f.textContent='Correcto. '+it[2];save();simProg(k)}
+  else{b.className='wrong';f.className='fb show bad';f.textContent='No es la mejor opción. Revise las pistas e intente de nuevo.';bumpSim(k,i);save()}})});
+
+/* ===== Lecciones ===== */
+const LES=[
+ {t:'Por qué una demo interna',g:'Aprender y mostrar valor.',
+  p:['La demo cierra el ciclo de aprendizaje: explicar lo construido obliga a entenderlo y deja capacidad instalada en el equipo.',
+     'También es la primera prueba de valor ante la jefatura: si no se entiende en 15 minutos, no está listo para el negocio.',
+     'Se presenta en pareja: el analista y el científico muestran cómo sus piezas se conectan.'],
+  an:'Es el ensayo general antes del estreno.',
+  dacd:'Las demos internas pueden alimentar el informe mensual de resultados de la DACD.',
+  k:['Consolidar aprendizaje.','Prueba de valor.','En pareja.'],
+  q:['¿Quiénes presentan la demo?',['La pareja de analista y científico','Solo la jefatura','Un proveedor'],0,'Correcto.']},
+ {t:'Integrar las piezas',g:'De la predicción al reporte.',
+  p:['El científico publica las predicciones como <b>tabla oro</b> (oro_pred_mora) con probabilidad, marca de revisión, versión y fecha.',
+     'El analista la lleva a un <b>modelo semántico</b> con medidas como Solicitudes, Marcadas y Mora en marcadas, y a una página de reporte.',
+     'Así el modelo de ML deja de vivir en un notebook y llega a quien decide.'],
+  an:'Dos piezas de un rompecabezas que encajan en la plataforma.',
+  dacd:'Es el patrón de la plataforma: OneLake como fuente única, modelos y reportes sobre la misma capa oro.',
+  k:['Tabla oro de predicciones.','Modelo semántico encima.','Del notebook al negocio.'],
+  q:['¿Dónde se publican las predicciones para el reporte?',['En una tabla oro del lakehouse','En un Excel por correo','En el notebook'],0,'Correcto.']},
+ {t:'El mensaje en una frase',g:'Claridad antes que herramientas.',
+  p:['Escriba el mensaje antes que las diapositivas: <i>“Con este modelo, Crédito revisa 89 solicitudes por periodo y encuentra 4 de cada 10 moras.”</i>',
+     'Empiece por el problema y la decisión, no por Fabric.',
+     'Cada diapositiva y cada clic de la demo debe apoyar ese mensaje.'],
+  an:'Si no cabe en una frase, todavía no está claro.',
+  dacd:'Los mensajes cortos y con cifras son los que llegan a la Dirección.',
+  k:['Una frase.','Problema primero.','Todo apoya el mensaje.'],
+  q:['¿Con qué se empieza una demo?',['Con el problema y el mensaje','Con la lista de herramientas','Con el código'],0,'Correcto.']},
+ {t:'Estructura y tiempos',g:'15 minutos bien usados.',
+  p:['Estructura: problema (2), arquitectura (2), demo en vivo (6), resultados (2), riesgos (1), próximos pasos (2). Las preguntas van al final.',
+     'Máximo 6 diapositivas con la plantilla institucional: fondo claro, colores oficiales y diapositiva de cierre.',
+     'Ensaye con cronómetro: casi todos se exceden la primera vez.'],
+  an:'Un buen guion deja respirar a la demo.',
+  dacd:'Las presentaciones gerenciales siguen la línea gráfica institucional.',
+  k:['Guion con tiempos.','Pocas diapositivas.','Ensayo cronometrado.'],
+  q:['¿Cuánto tiempo ocupa la demo en vivo en el guion?',['Unos 6 minutos','Los 15 minutos completos','Ninguno'],0,'Correcto.']},
+ {t:'Demo en vivo y plan B',g:'Que nada lo detenga.',
+  p:['Prepare el recorrido: pestañas abiertas en orden, datos cargados y la capacidad encendida.',
+     'Tenga un <b>plan B</b>: capturas o un video corto de cada paso.',
+     'No muestre datos reales de clientes; use los datos de ensayo o vistas agregadas aprobadas.'],
+  an:'El piloto revisa la lista antes de despegar.',
+  dacd:'Una demo con datos sensibles expuestos es un incidente, no un descuido.',
+  k:['Recorrido preparado.','Plan B.','Sin datos sensibles.'],
+  q:['¿Qué hace si el reporte no carga?',['Pasar al plan B con capturas','Cancelar la demo','Improvisar cifras'],0,'Correcto.']},
+ {t:'Preguntas y retroalimentación',g:'Escuchar y registrar.',
+  p:['Responda con evidencia (la validación, la ficha). Si no sabe, comprométase a responder después.',
+     'Las ideas nuevas se registran en el <b>backlog</b>, no se resuelven en la sala.',
+     'El equipo califica con la <b>rúbrica</b>: problema y valor, solidez técnica, integración, gobierno y seguridad, y comunicación.'],
+  an:'Cada pregunta es un dato gratis sobre lo que no quedó claro.',
+  dacd:'La rúbrica hace la evaluación comparable entre parejas.',
+  k:['Responder con evidencia.','Backlog.','Rúbrica de 5 criterios.'],
+  q:['¿Qué hace con una buena idea que surge en la demo?',['La registra en el backlog','La implementa en vivo','La ignora'],0,'Correcto.']},
+ {t:'Cierre y siguientes pasos',g:'Del aprendizaje a la operación.',
+  p:['Después de la demo, la pareja escribe las <b>lecciones aprendidas</b> y prioriza el backlog con la jefatura.',
+     'Si la solución se llevará al caso real en producción, pasa por el ciclo completo: Git, deployment pipeline, validación independiente y aprobación.',
+     'Con esto se cierra el curso 3; el siguiente paso para analistas es la certificación DP-600.'],
+  an:'El final de un curso es el comienzo del trabajo real.',
+  dacd:'Las mejores soluciones del curso pueden entrar a la hoja de ruta de la DACD.',
+  k:['Lecciones aprendidas.','Backlog priorizado.','Camino a producción.'],
+  q:['¿Qué sigue para llevar la solución a producción?',['Git, deployment pipeline, validación independiente y aprobación','Copiar el notebook a producción','Nada'],0,'Correcto.']}
+];
+const done=S.les;
+function lesProg(){const n=cnt(done);$('lesBar').style.width=(n/LES.length*100)+'%';$('lesScore').textContent=n+' de '+LES.length+' lecciones leídas';
+  $('lesIdx').innerHTML=LES.map((l,i)=>`<a href="#leccion-${i+1}" class="${done[i]?'done':''}">${done[i]?'✓ ':''}${i+1}. ${esc(l.t.split(':')[0])}</a>`).join('')}
+function drawLessons(){$('lessons').innerHTML=LES.map((l,i)=>`<article class="les" id="leccion-${i+1}"><header><div class="num">${i+1}</div><div><h3 style="font-size:clamp(19px,2.2vw,24px);font-weight:800">${esc(l.t)}</h3><p class="goal"><b>Objetivo:</b> ${esc(l.g)}</p></div></header>
+ <div class="lbody"><div>${l.p.map(x=>`<p>${x}</p>`).join('')}</div>
+ <div><div class="box an"><b>Para entenderlo</b>${esc(l.an)}</div><div class="box dacd"><b>En la DACD</b>${esc(l.dacd)}</div><div class="box err"><b>Puntos clave</b><ul class="keys">${l.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+ <div class="mc"><p>Compruebe su comprensión: ${esc(l.q[0])}</p><div class="choices" data-l="${i}">${l.q[1].map((o,j)=>`<button data-j="${j}" class="${S.lq[i]&&j===l.q[2]?'right':''}">${esc(o)}</button>`).join('')}</div><div class="fb ${S.lq[i]?'show good':''}" id="lf${i}">${S.lq[i]?esc(l.q[3]):''}</div>
+ <label style="display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer;min-height:44px"><input type="checkbox" data-done="${i}" ${done[i]?'checked':''} style="width:22px;height:22px;accent-color:var(--or)"> Marcar la lección como leída</label></div></article>`).join('');lesProg()}
+$('lessons').addEventListener('click',ev=>{const b=ev.target.closest('.choices button');if(!b)return;const g=b.parentElement,i=+g.dataset.l,q=LES[i].q,ok=+b.dataset.j===q[2],f=$('lf'+i);
+  if(ok){g.querySelectorAll('button').forEach(x=>{x.className=x===b?'right':''});f.className='fb show good';f.textContent=q[3];S.lq[i]=1;save()}else{bump(S.intentos.lq,i);save();b.className='wrong';f.className='fb show bad';f.textContent='No es la respuesta correcta. Vuelva a leer los párrafos de la izquierda e intente de nuevo.'}});
+$('lessons').addEventListener('change',ev=>{const c=ev.target;if(c.dataset.done===undefined)return;done[c.dataset.done]=c.checked;save();lesProg()});
+drawLessons();
+
+/* ===== Autoevaluación ===== */
+const QZ=[
+ ['¿Cuál es el propósito principal de la demo interna?',['Consolidar el aprendizaje y mostrar el valor de la solución','Mostrar todas las funciones de Fabric','Llenar el tiempo de la reunión','Reemplazar la documentación'],0,'Aprender y probar valor.'],
+ ['¿Dónde publica el científico las predicciones para el reporte?',['En una tabla oro del lakehouse','En un Excel','En el chat del equipo','En el notebook solamente'],0,'oro_pred_mora.'],
+ ['¿Con qué se debe empezar la demo?',['El problema y el mensaje','La lista de herramientas','El código','Las preguntas'],0,'La herramienta viene después.'],
+ ['¿Cuántas diapositivas como máximo sugiere la guía?',['6','20','1','Ninguna'],0,'Con la plantilla institucional.'],
+ ['¿Qué es el plan B de una demo?',['Capturas o video para seguir si algo falla','Otra presentación distinta','Cancelar','Pedir otra fecha'],0,'Se prepara antes.'],
+ ['Le preguntan una cifra que no recuerda. ¿Qué hace?',['Se compromete a enviarla después','Inventa una aproximación','Cambia de tema','Dice que no importa'],0,'No improvise cifras.'],
+ ['¿Qué datos se muestran en la demo?',['Datos de ensayo o vistas agregadas aprobadas','Datos reales de clientes','Contraseñas','Cualquier dato'],0,'Sin datos sensibles.'],
+ ['¿Cuántos criterios tiene la rúbrica?',['5','2','10','Ninguno'],0,'Problema y valor, solidez técnica, integración, gobierno y seguridad, y comunicación.'],
+ ['¿Qué se hace con las ideas nuevas que surgen?',['Se registran en el backlog','Se implementan en vivo','Se descartan','Se discuten una hora'],0,'Se priorizan después.'],
+ ['¿Qué sigue para llevar la solución a producción?',['Git, pipeline de despliegue, validación independiente y aprobación','Copiar el notebook','Compartir el workspace de laboratorio','Nada'],0,'El ciclo completo.']
+];
+let qi=0;const qa=S.qa;
+function drawQ(){const q=QZ[qi],ans=qa[qi];
+  $('qNum').textContent='Pregunta '+(qi+1)+' de '+QZ.length;
+  const pts=Object.keys(qa).filter(k=>qa[k]===QZ[k][2]).length,dn=Object.keys(qa).length;
+  $('qPts').textContent=pts+' correctas de '+dn+' respondidas';$('qBar').style.width=(dn/QZ.length*100)+'%';
+  $('qBox').innerHTML=`<p style="font-size:18px;font-weight:600;margin-top:12px">${esc(q[0])}</p><div class="choices" id="qCh">${q[1].map((o,i)=>`<button data-i="${i}" class="${ans===undefined?'':(i===q[2]?'right':(i===ans?'wrong':''))}" ${ans===undefined?'':'disabled'}>${esc(o)}</button>`).join('')}</div><div class="fb ${ans===undefined?'':'show '+(ans===q[2]?'good':'bad')}">${ans===undefined?'':esc((ans===q[2]?'Correcto. ':'Repase este punto. ')+q[3])}</div>`+(dn===QZ.length?`<p class="fb show ${pts>=8?'good':'bad'}" style="margin-top:12px"><b>Resultado: ${pts}/10.</b> ${pts>=8?'Listo para pasar al siguiente módulo.':'Repase las lecciones antes de seguir; la meta es 8 o más.'}</p>`:'');
+  $('qPrev').disabled=qi===0;$('qNext').disabled=qi===QZ.length-1}
+$('qBox').addEventListener('click',ev=>{const b=ev.target.closest('#qCh button');if(!b||qa[qi]!==undefined)return;qa[qi]=+b.dataset.i;save();drawQ()});
+$('qPrev').onclick=()=>{if(qi>0){qi--;drawQ()}};$('qNext').onclick=()=>{if(qi<QZ.length-1){qi++;drawQ()}};
+$('qReset').onclick=()=>{const n=Object.keys(qa).length;if(n){S.intentos.qz.push({t:Date.now(),ok:Object.keys(qa).filter(k=>QZ[k]&&qa[k]===QZ[k][2]).length,resp:n,ans:JSON.parse(JSON.stringify(qa))})}for(const k in qa)delete qa[k];save();qi=0;drawQ()};
+drawQ();
+
+/* ===== Laboratorio ===== */
+const LAB=[
+ ['Formen la pareja y acuerden el mensaje','Una frase.',['Analista y científico revisan juntos sus resultados del F3-01 y F3-02.','Escriban el mensaje en una frase con una cifra.']],
+ ['Publique las predicciones como tabla oro','Científico.',['Ejecute el código de integración al final del notebook nb_mora.','Qué observar: corte 0,72; 89 marcadas de 591; tabla oro_pred_mora.']],
+ ['Cree el modelo semántico de riesgo','Analista.',['Modelo sm_riesgo_f303 sobre oro_pred_mora.','Medidas: Solicitudes, Marcadas, % marcadas, Mora en marcadas y Moras detectadas %.','Qué observar: 89 marcadas, 31 moras en marcadas (41,9 %).']],
+ ['Cree la página de priorización','Analista.',['Barras por sector y producto con Marcadas y % marcadas; tarjetas con los totales.','Qué observar: Independiente 42 de 126 (33,3 %); Vivienda 27 de 88 (30,7 %).']],
+ ['Escriba el guion','Pareja.',['Guion de 15 minutos con los tiempos de la sección Insumos.','Defina quién presenta cada parte.']],
+ ['Prepare las diapositivas','Plantilla institucional.',['Máximo 6 diapositivas: mensaje, arquitectura, resultados, riesgos, próximos pasos y cierre.','Fondo claro y colores oficiales.']],
+ ['Prepare el plan B','Capturas.',['Tome capturas de cada paso de la demo en vivo.','Verifique que no aparezcan datos sensibles.']],
+ ['Ensaye con otra pareja','Cronómetro y rúbrica.',['Ensayo cronometrado de 15 minutos.','La otra pareja califica con la rúbrica y ustedes ajustan.']],
+ ['Presente al equipo','Demo interna.',['Presenten en la sesión que agende la jefatura.','Respondan preguntas y registren ideas en el backlog.']],
+ ['Cierre y registre la evidencia','Lecciones y backlog.',['Escriban las lecciones aprendidas y prioricen el backlog con la jefatura.','Registren en la hoja Seguimiento el enlace a la presentación, al reporte y a la rúbrica.']]
+];
+const lab=S.lab;
+function labProg(){const n=cnt(lab);$('lBar').style.width=(n/LAB.length*100)+'%';$('lScore').textContent=n+' de '+LAB.length+' pasos completados'}
+function drawLab(){$('labList').innerHTML=LAB.map((l,i)=>`<li><label for="lab${i}"><input type="checkbox" id="lab${i}" data-i="${i}" ${lab[i]?'checked':''}><div><b>${i+1}. ${esc(l[0])}</b><span>${esc(l[1])}</span></div></label><details class="sub" style="padding:0 12px 4px 50px"><summary>Ver el paso a paso y cómo se ve en Fabric</summary><ol>${l[2].map(x=>`<li><code style="font-family:inherit">${esc(x)}</code></li>`).join('')}</ol>${window.LabVis?LabVis.step(i):''}</details></li>`).join('');labProg()}
+$('labList').addEventListener('change',ev=>{const c=ev.target;if(c.dataset.i===undefined)return;lab[c.dataset.i]=c.checked;save();labProg()});
+$('lReset').onclick=()=>{for(const k in lab)delete lab[k];save();drawLab()};
+drawLab();
+$('csvCopy').onclick=()=>{try{navigator.clipboard.writeText($('csv').textContent).then(()=>{$('csvMsg').textContent='Código copiado. Péguelo al final del notebook nb_mora del F3-02.'},()=>{$('csvMsg').textContent='Seleccione el texto y cópielo manualmente.'})}catch(e){$('csvMsg').textContent='Seleccione el texto y cópielo manualmente.'}};
+
+/* ===== Glosario ===== */
+const GL=[['Demo','Presentación con la solución funcionando en vivo.'],['Mensaje clave','La idea central de la presentación, en una frase con una cifra.'],['Tabla oro de predicciones','Resultados del modelo publicados para consumo en reportes.'],['Plan B','Respaldo (capturas o video) si la demo en vivo falla.'],['Rúbrica','Criterios y puntajes para evaluar de forma comparable.'],['Backlog','Lista priorizada de mejoras pendientes.'],['Lecciones aprendidas','Lo que funcionó, lo que no y qué se hará distinto.'],['Petición','Lo concreto que la pareja necesita para avanzar.']];
+$('glos').innerHTML=GL.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');
+
+/* ===== Restaurar y exponer ===== */
+function mergeTries(T,src){if(!src||typeof src!=='object')return;const seen=new Set((T.qz||[]).map(a=>a.t));(src.qz||[]).forEach(a=>{if(a&&!seen.has(a.t)){T.qz.push(a);seen.add(a.t)}});T.qz.sort((a,b)=>a.t-b.t);
+  Object.entries(src.lq||{}).forEach(([k,v])=>{T.lq[k]=Math.max(T.lq[k]||0,+v||0)});Object.entries(src.sim||{}).forEach(([s,m])=>{T.sim[s]=T.sim[s]||{};Object.entries(m||{}).forEach(([k,v])=>{T.sim[s][k]=Math.max(T.sim[s][k]||0,+v||0)})})}
+function mergeIn(r){r=r||{};mergeTries(S.intentos,r.intentos);['les','lab','qa','lq'].forEach(k=>{const src=r[k];if(src&&typeof src==='object')Object.keys(src).forEach(x=>{if(S[k][x]===undefined||S[k][x]===false)S[k][x]=src[x]})});
+  const rs=r.sims||{};['s1','s2','s3','s4'].forEach(k=>{if(rs[k]&&typeof rs[k]==='object')Object.assign(S.sims[k],rs[k])})}
+function restoreAll(){drawLessons();drawLab();drawQ();drawFl();['s2','s3','s4'].forEach(drawSim);myProg()}
+function resetLocal(){S.intentos={qz:[],lq:{},sim:{}};['les','lab','qa','lq'].forEach(k=>{for(const x in S[k])delete S[k][x]});['s1','s2','s3','s4'].forEach(k=>{for(const x in S.sims[k])delete S.sims[k][x]});restoreAll()}
+function payload(){const s=summary(S);return JSON.parse(JSON.stringify({les:S.les,lab:S.lab,qa:S.qa,lq:S.lq,sims:S.sims,intentos:S.intentos,pct:s.pct,qn:s.qn,qs:s.qs,lecciones:s.les,simuladores:s.sim,laboratorio:s.lb}))}
+myProg();
+window.F303={S,save,sync,mergeIn,restoreAll,resetLocal,payload,LES,QZ,LAB,setPush:f=>{pushRemote=f}};
+}
+</script>
+<script>
+{
+/* Navegación por pestañas: cada opción del menú muestra solo su sección */
+const $$=s=>[...document.querySelectorAll(s)];
+const secs=$$('[data-tab]');
+const names=[...new Set(secs.map(t=>t.dataset.tab))];
+const links=$$('.navbar .nav a[href^="#"]');
+const label=n=>{const a=links.find(x=>x.getAttribute('href')==='#'+n);return a?a.textContent.trim():n};
+/* botones Anterior / Siguiente al pie de cada pestaña */
+const subsOf=n=>secs.filter(s=>s.dataset.tab===n&&s.dataset.sub);
+if(!document.body.hasAttribute('data-notabnext'))names.forEach((n,i)=>{const ss=subsOf(n);
+  if(ss.length){ss.forEach((s,j)=>{const w=s.querySelector('.wrap')||s;const d=document.createElement('div');d.className='tabnext';
+    const prev=j>0?`<a href="#simuladores-${ss[j-1].dataset.sub}">← ${ss[j-1].dataset.label}</a>`:(i>0?`<a href="#${names[i-1]}">← ${label(names[i-1])}</a>`:'');
+    const next=j<ss.length-1?`<a class="nx" href="#simuladores-${ss[j+1].dataset.sub}">Siguiente simulador: ${ss[j+1].dataset.label} →</a>`:(i<names.length-1?`<a class="nx" href="#${names[i+1]}">Siguiente: ${label(names[i+1])} →</a>`:'');
+    d.innerHTML=prev+next;w.appendChild(d)});return}
+  const last=secs.filter(s=>s.dataset.tab===n).pop();const w=last.querySelector('.wrap')||last;
+  const d=document.createElement('div');d.className='tabnext';
+  d.innerHTML=(i>0?`<a href="#${names[i-1]}">← ${label(names[i-1])}</a>`:'')+(i<names.length-1?`<a class="nx" href="#${names[i+1]}">Siguiente: ${label(names[i+1])} →</a>`:'');
+  if(d.innerHTML)w.appendChild(d)});
+/* sub-pestañas de simuladores */
+const subs=secs.filter(s=>s.dataset.sub);
+const subnav=document.getElementById('simNav');
+if(subnav)subnav.innerHTML=subs.map(s=>`<a href="#simuladores-${s.dataset.sub}" data-s="${s.dataset.sub}">${s.dataset.label||s.dataset.sub}</a>`).join('');
+/* lecciones: una a la vez */
+const lesBox=document.getElementById('lessons');
+let curLes=1;
+function applyLessons(){if(!lesBox)return;const arts=[...lesBox.querySelectorAll('.les')];if(!arts.length)return;curLes=Math.min(Math.max(1,curLes),arts.length);
+  arts.forEach((a,i)=>{a.hidden=i+1!==curLes});
+  let pg=document.getElementById('lesPager');if(!pg){pg=document.createElement('div');pg.id='lesPager';pg.className='pager';lesBox.after(pg)}
+  pg.innerHTML=(curLes>1?`<a class="btn sec" href="#lecciones-${curLes-1}">← Lección ${curLes-1}</a>`:'<span></span>')+`<span class="note" style="align-self:center">Lección ${curLes} de ${arts.length}</span>`+(curLes<arts.length?`<a class="btn" href="#lecciones-${curLes+1}">Lección ${curLes+1} →</a>`:'<span></span>');
+  $$('#lesIdx a').forEach((a,i)=>{a.setAttribute('href','#lecciones-'+(i+1));a.classList.toggle('cur',i+1===curLes)})}
+if(lesBox)new MutationObserver(()=>applyLessons()).observe(lesBox,{childList:true});
+const idx=document.getElementById('lesIdx');if(idx)new MutationObserver(()=>applyLessons()).observe(idx,{childList:true});
+function show(){const h=decodeURIComponent((location.hash||'').slice(1));let tab=names[0],sub=null,m;
+  if(m=h.match(/^lecciones?-(\d+)$/)){tab='lecciones';curLes=+m[1]}
+  else if(m=h.match(/^simuladores-(s\d)$/)){tab='simuladores';sub=m[1]}
+  else if(names.includes(h))tab=h;
+  else if(h){const el=document.getElementById(h);const host=el&&el.closest('[data-tab]');if(host){tab=host.dataset.tab;sub=host.dataset.sub||null}}
+  if(tab==='admin'&&!document.body.classList.contains('is-admin'))tab=names[0];
+  if(tab==='simuladores'&&!sub)sub=(subs[0]&&subs[0].dataset.sub)||null;
+  secs.forEach(s=>{s.hidden=s.dataset.tab!==tab||(s.dataset.sub&&s.dataset.sub!==sub)});
+  links.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+tab));
+  if(subnav)subnav.querySelectorAll('a').forEach(a=>a.classList.toggle('act',a.dataset.s===sub));
+  const hd=document.querySelector('header.top');if(hd)hd.classList.toggle('compact',tab!==names[0]);
+  applyLessons();
+  window.dispatchEvent(new Event('resize'));
+  window.scrollTo({top:0})}
+window.addEventListener('hashchange',show);show();
+window.TABS={show};
+}
+
+</script>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyA05zxFVcJzqLF859hDAiscdX5d4owti4E",
+  authDomain: "curso-fabric-dacd.firebaseapp.com",
+  projectId: "curso-fabric-dacd",
+  storageBucket: "curso-fabric-dacd.firebasestorage.app",
+  messagingSenderId: "710076720357",
+  appId: "1:710076720357:web:3533bf72aadd41ea42e00c"
+};
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,serverTimestamp,FieldPath} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const F=window.F303,$=id=>document.getElementById(id);
+const gm=(t,k)=>{const m=$('gMsg');m.textContent=t||'';m.className='lmsg'+(k?' '+k:'')};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);auth.languageCode='es';
+const errTxt=e=>({'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'No encontramos ese correo. Regístrese en la página principal.','auth/too-many-requests':'Demasiados intentos. Espere unos minutos.','auth/invalid-email':'El correo no es válido.','auth/network-request-failed':'No hay conexión con el registro del curso.'}[e&&e.code]||'No se pudo ingresar. Intente de nuevo.');
+$('gForm').addEventListener('submit',async ev=>{ev.preventDefault();$('gBtn').disabled=true;gm('Ingresando…');
+  try{await signInWithEmailAndPassword(auth,$('gEmail').value.trim().toLowerCase(),$('gPass').value)}catch(e){gm(errTxt(e),'err')}finally{$('gBtn').disabled=false}});
+const out=()=>{try{localStorage.removeItem('fabSession')}catch(e){}return signOut(auth).then(()=>location.reload())};$('meOut').onclick=out;$('gOther').onclick=out;
+let entered=false,unsub=null;
+const unboot=()=>document.body.classList.remove('booting');
+const sess=on=>{try{on?localStorage.setItem('fabSession','1'):localStorage.removeItem('fabSession')}catch(e){}};
+onAuthStateChanged(auth,async u=>{
+  if(unsub){unsub();unsub=null}entered=false;
+  if(!u){sess(0);document.body.classList.add('locked');$('gForm').hidden=false;$('gWait').hidden=true;unboot();return}
+  sess(1);
+  const email=(u.email||'').toLowerCase();
+  let owner=null;try{owner=localStorage.getItem('f101owner')}catch(e){}
+  if(owner!==u.uid){try{localStorage.removeItem('f101');localStorage.removeItem('f102');localStorage.removeItem('f103');localStorage.removeItem('f104');localStorage.removeItem('f105');localStorage.removeItem('f106');localStorage.removeItem('f107');localStorage.removeItem('f108');localStorage.removeItem('f109');localStorage.removeItem('f2a1');localStorage.removeItem('f2b1');localStorage.removeItem('f2a2');localStorage.removeItem('f2b2');localStorage.removeItem('f2a3');localStorage.removeItem('f2b3');localStorage.removeItem('f2a4');localStorage.removeItem('f2b4');localStorage.removeItem('f2a5');localStorage.removeItem('f2a6');localStorage.removeItem('f301');localStorage.removeItem('f302');localStorage.removeItem('f303');localStorage.setItem('f101owner',u.uid)}catch(e){}if(owner!==null){location.reload();return}F.resetLocal()}
+  let admin=false;try{admin=(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){}
+  try{if(sessionStorage.getItem('fabIn')!==u.uid){await updateDoc(doc(db,'participants',email),{ultimoIngreso:serverTimestamp()});sessionStorage.setItem('fabIn',u.uid)}}catch(e){}
+  unsub=onSnapshot(doc(db,'participants',email),s=>{const p=s.data()||{};
+    if(admin||p.estado==='Aprobado'){if(!entered){entered=true;enter(u,email,p,admin)}}
+    else{document.body.classList.add('locked');unboot();$('gForm').hidden=true;$('gWait').hidden=false;
+      if(!s.exists()){$('gWaitT').textContent='No encontramos su registro';$('gWaitP').textContent='Regístrese primero en la página principal del curso.'}
+      else if(p.estado==='Rechazado'){$('gWaitT').textContent='Solicitud no aprobada';$('gWaitP').textContent='Su solicitud no fue aprobada. Comuníquese con la jefatura de la DACD.'}}},()=>{});
+});
+async function enter(u,email,p,admin){
+  document.body.classList.remove('locked');unboot();
+  const nombre=p.nombre||email,perfil=p.perfil||'';
+  $('meName').textContent='Avance de '+nombre+' en el F3-03';$('mePerfilTxt').textContent=perfil||(admin?'Administración':'—');
+  const ref=doc(db,'progress',u.uid);
+  try{const sn=await getDoc(ref);const m=sn.exists()&&sn.data().mods&&sn.data().mods.f303;if(m){F.mergeIn(m);F.restoreAll()}}catch(e){}
+  let writing=false,pending=false;
+  F.setPush(async()=>{pending=true;if(writing)return;writing=true;
+    while(pending){pending=false;F.sync('Guardando…');
+      try{await setDoc(ref,{email,nombre,perfil,updatedAt:serverTimestamp(),mods:{f303:F.payload()}},{mergeFields:['email','nombre','perfil','updatedAt',new FieldPath('mods','f303')]});F.sync('Avance guardado en el registro del curso.')}
+      catch(e){F.sync(e&&e.code==='permission-denied'?'No tiene permiso para guardar: su inscripción no está aprobada.':'No se pudo guardar ahora; se volverá a intentar con su próximo avance.')}}
+    writing=false});
+  F.save();F.sync('Conectado. Su avance se guarda automáticamente.');
+}
+</script>
+</body>
+</html>
