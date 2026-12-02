@@ -27,6 +27,8 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F3-01 · Modelo semántico de Captación | `f3-01.html` (mods.f301) |
 | F3-02 · Modelo de clasificación con MLflow sobre Crédito | `f3-02.html` (mods.f302) |
 | F3-03 · Demo interna al equipo | `f3-03.html` (mods.f303) |
+| F4-01 · Repaso con la guía de estudio DP-600 | `f4-01.html` (mods.f401) |
+| F4-02 · Examen DP-600 | `f4-02.html` (mods.f402) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 
