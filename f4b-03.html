@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabric F4B-03 simulacro y examen AI-300</title>
+<script>try{if(localStorage.getItem("fabSession"))document.documentElement.classList.add("hasSession")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday learning: a practice workbook for the DACD team
+   IDEA a star-schema workbench: sort flat columns into facts and dimensions
+   PICTURE live explorer where a CSV becomes a Delta table and the SQL endpoint answers
+   COLOUR Banco Popular: white ground, orange #F47920 leads, purple #7C51A1 supports, green/yellow for feedback
+   TYPE Montserrat 800 display + Source Sans 3 text
+   LAYOUT title over the lake simulator full width; then guide, three simulators, quiz, lab checklist, resources; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121b);--ink:light-dark(#2a2530,#f1eef5);--soft:light-dark(#666666,#b9b2c4);--panel:light-dark(#EDEEF4,#231d2b);--line:light-dark(#d9dbe6,#3a3245);--or:#F47920;--pu:light-dark(#7C51A1,#b48fdc);--gr:light-dark(#3f8f2a,#8fd877);--grbg:light-dark(#e6f5df,#1d3318);--rd:light-dark(#b3261e,#ff8a80);--rdbg:light-dark(#fbe4e2,#3a1a18);--ye:#FAA61A;--orbg:light-dark(#fff1e6,#3a2414);--pubg:light-dark(#f1eaf8,#2a1f38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:10px}
+h3{font-size:18px;font-weight:600}
+p{margin:.4em 0 .8em;max-width:70ch}
+a{color:var(--pu)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--orbg);border-bottom:6px solid var(--or)}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-weight:600}
+.nav a{text-decoration:none;color:var(--ink);border-bottom:2px solid var(--or);padding:4px 0}
+.navbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--or);box-shadow:0 2px 10px rgba(60,30,90,.06)}
+.navin{display:flex;align-items:center;gap:16px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px)}
+.brand{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:800 15px Montserrat,sans-serif;white-space:nowrap}
+.brand i{font-style:normal;background:var(--pu);color:#fff;border-radius:7px;padding:3px 8px;font-size:13px}
+.navbar .nav{margin:0;padding:0;flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:4px}
+.navbar .nav a{flex:none;border:0;border-radius:8px;padding:8px 10px;font-size:15px;white-space:nowrap}
+.navbar .nav a:hover{background:var(--orbg)}
+@media(max-width:600px){.navin{gap:10px}.brand span{display:none}}
+
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:22px;align-items:stretch}
+@media(max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.white{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+button{font:inherit;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+.engines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.eng{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;text-align:left;min-height:64px}
+.eng b{display:block;font-family:Montserrat,sans-serif;font-size:15px}
+.eng span{font-size:14px;color:var(--soft)}
+.eng[aria-pressed=true]{border-color:var(--or);background:var(--orbg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+.lake{position:relative;min-height:330px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,light-dark(#f7f2fb,#211a2a),light-dark(#e9ddf4,#2b1f3a))}
+.lake svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--soft);font-size:14px}
+.kpi strong{font:800 clamp(24px,3vw,30px) Montserrat,sans-serif;white-space:nowrap}
+pre{background:light-dark(#2a2530,#0f0c13);color:#f4eefa;border-radius:12px;padding:14px;overflow-x:auto;font-size:14px;margin:10px 0 0}
+.note{font-size:14px;color:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card h3{color:var(--pu);margin-bottom:6px}
+.card p{margin:0;font-size:16px}
+.alt{background:var(--panel)}
+.alt .card,.alt .white{background:var(--bg)}
+.obj{counter-reset:o;list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0}
+.obj li{counter-increment:o;display:grid;grid-template-columns:2.2em 1fr;align-items:start}
+.obj li::before{content:counter(o);font:800 22px Montserrat,sans-serif;color:var(--or)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700}
+.scroll{overflow-x:auto}
+.ok{color:var(--gr);font-weight:700}.no{color:var(--rd);font-weight:700}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choices button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600}
+.choices button.right{border-color:var(--gr);background:var(--grbg)}
+.choices button.wrong{border-color:var(--rd);background:var(--rdbg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px;display:none}
+.fb.show{display:block}.fb.good{background:var(--grbg)}.fb.bad{background:var(--rdbg)}
+.scen{display:grid;gap:14px;margin-top:16px}
+.scen .white h3{margin-bottom:4px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--or);width:0;transition:width .4s}
+.q{display:none}.q.on{display:block}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.btn{border:0;background:var(--pu);color:#fff;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:700}
+.btn.sec{background:transparent;color:var(--pu);border:2px solid var(--pu)}
+.check{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.check li{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.check label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:12px;cursor:pointer}
+@media(max-width:600px){.check details.sub{padding-left:12px!important}}
+.check input{width:22px;height:22px;accent-color:var(--or);margin-top:3px}
+.check b{display:block}
+.check span{font-size:15px;color:var(--soft)}
+.glos{display:grid;grid-template-columns:minmax(9em,max-content) 1fr;gap:6px 18px;margin:12px 0 0}
+.glos dt{font-weight:700;color:var(--pu)}.glos dd{margin:0}
+@media(max-width:600px){.glos{grid-template-columns:1fr}.glos dd{margin-bottom:8px}table{font-size:13px}th,td{padding:6px 4px}}
+.steps{padding-left:1.3em;margin:10px 0 0;display:grid;gap:8px}
+.steps li::marker{color:var(--or);font-weight:800}
+.lesidx{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.lesidx a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.lesidx a.done{border-color:var(--gr);background:var(--grbg)}
+.les{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin-bottom:18px;scroll-margin-top:72px}
+.les header{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-bottom:10px}
+.num{width:48px;height:48px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font:800 20px Montserrat,sans-serif}
+.les .goal{color:var(--soft);margin:2px 0 0;font-size:16px}
+.lbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;margin-top:8px}
+@media(max-width:760px){.lbody{grid-template-columns:minmax(0,1fr)}}
+.lbody p{max-width:none}
+.box{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:16px}
+.box b{display:block;font-family:Montserrat,sans-serif;font-size:14px;margin-bottom:4px}
+.box.an{background:var(--pubg)}.box.an b{color:var(--pu)}
+.box.dacd{background:var(--orbg)}.box.dacd b{color:light-dark(#b8560f,#ffb27a)}
+.box.err{background:var(--panel)}
+.keys{margin:6px 0 0;padding-left:1.2em}.keys li{margin-bottom:4px}
+.mc{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.mc p{font-weight:600;margin:0}
+.howto{background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--pu);border-radius:12px;padding:14px 16px;margin:14px 0}
+.alt .howto{background:var(--bg)}
+.howto h3{font-size:16px;margin-bottom:6px}
+.howto ol{margin:0;padding-left:1.3em}
+.howto .end{margin:8px 0 0;font-size:16px}
+details.sub{margin-top:6px}
+details.sub summary{cursor:pointer;color:var(--pu);font-weight:600;font-size:15px;min-height:32px}
+details.sub ol{margin:6px 0 0;padding-left:1.3em;font-size:15px}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.me{padding-block:16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mehead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.mehead .note{margin:2px 0 0}
+.perf{display:flex;gap:8px;align-items:center;font-weight:600}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.meparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:10px}
+.mp{background:var(--panel);border-radius:10px;padding:8px 12px}
+.mp small{display:block;color:var(--soft);font-size:14px}
+.mp strong{font:800 20px Montserrat,sans-serif;white-space:nowrap}
+.mp .bar{height:8px;margin:4px 0 0}
+.mp.tot{background:var(--orbg)}
+.pbar{display:flex;align-items:center;gap:8px}.pbar .bar{flex:1;margin:0;min-width:3em}.pbar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fl{display:block;font-weight:600;margin:10px 0 4px}
+.in{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.idrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:0 14px}
+body.locked:not(.booting)>:not(#gate):not(script){display:none!important}
+body.booting #gate{display:none!important}
+html:not(.hasSession) body.booting>:not(#bootMsg):not(script){display:none!important}
+#bootMsg{display:none}
+html:not(.hasSession) body.booting #bootMsg{display:grid;place-items:center;min-height:100svh;color:var(--soft);font:600 17px "Source Sans 3",sans-serif;background:linear-gradient(160deg,var(--orbg),var(--pubg))}
+#gate{display:none}
+body.locked:not(.booting) #gate{display:grid;min-height:100svh;place-items:center;padding:24px 16px;background:linear-gradient(160deg,var(--orbg),var(--pubg))}
+.gcard{width:min(460px,100%);background:var(--bg);border-radius:18px;padding:clamp(20px,4vw,32px);border-top:8px solid var(--or);box-shadow:0 10px 30px rgba(60,30,90,.12)}
+.gtop{margin-bottom:16px}
+.gmark{display:inline-block;background:var(--pu);color:#fff;font:800 14px Montserrat,sans-serif;padding:4px 10px;border-radius:8px;margin-bottom:10px}
+.pill{display:inline-block;background:var(--pubg);color:var(--pu);border-radius:999px;padding:3px 12px;font-weight:700}
+.rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:14px}
+.fase{background:var(--panel);border-radius:14px;padding:14px 16px}
+.fase h3{color:var(--pu);margin-bottom:8px}
+.fase ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.fase li.now{font-weight:700}
+.fase li.now::after{content:'actual';margin-left:8px;background:var(--or);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.est{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.est.Pendiente{background:light-dark(#fff4d6,#3a3010);color:light-dark(#8a5a00,#ffd479)}.est.Aprobado{background:var(--grbg);color:var(--gr)}.est.Rechazado{background:var(--rdbg);color:var(--rd)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-weight:600;cursor:pointer}
+.mini.ok{color:var(--gr);border-color:var(--gr)}.mini.no{color:var(--rd);border-color:var(--rd)}
+.lnk{border:0;background:none;color:var(--pu);font:inherit;font-weight:600;padding:8px 0;min-height:40px;text-decoration:underline;cursor:pointer}
+.lmsg{min-height:1.4em;margin:10px 0 0;font-size:15px}.lmsg.err{color:var(--rd)}.lmsg.ok{color:var(--gr)}
+footer{border-top:6px solid var(--or);color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}.pulse{animation:none!important}}
+.pulse{animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+
+.back{font-weight:700;color:var(--pu);text-decoration:none}
+.lh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lhcol{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:170px}
+.lhh{font:800 15px Montserrat,sans-serif;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lhi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:6px;min-height:44px;font:inherit;font-size:15px;overflow-wrap:anywhere}
+button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}.lhi.tb{border-color:var(--gr);background:var(--grbg)}
+.ft{flex:none;font-size:12px;font-weight:700;background:var(--pubg);color:var(--pu);border-radius:6px;padding:1px 6px}
+#sqlOut{min-height:120px;white-space:pre-wrap}
+/* pestañas */
+[data-tab][hidden]{display:none!important}
+.navbar .nav a.act{background:var(--or);color:#fff}
+.navbar .nav a.ext{color:var(--pu)}
+.top.compact{padding-block:18px}
+.top.compact h1{font-size:clamp(24px,3vw,32px)}
+.top.compact .lead{display:none}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.subnav a{flex:none;text-decoration:none;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
+.subnav a.act{border-color:var(--or);background:var(--orbg)}
+.subnav a .ok{color:var(--gr)}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pager a{text-decoration:none}
+.pager .btn{display:inline-flex;align-items:center}
+.tabnext{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.tabnext a{text-decoration:none;font-weight:700;color:var(--pu);padding:10px 0;min-height:44px}
+.tabnext a.nx{margin-left:auto;background:var(--pu);color:#fff;border-radius:10px;padding:10px 18px}
+
+
+.stc{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.stc .choices{display:flex;flex-wrap:wrap;gap:6px}
+#sim1 .sim{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media(max-width:1000px){#sim1 .sim{grid-template-columns:minmax(0,1fr)}}
+.stc code{font-size:14px;overflow-wrap:anywhere}.stc .choices{margin:0}.stc .choices button{padding:6px 10px;min-height:38px;font-size:14px}
+.stc.done code{color:var(--gr);font-weight:700}
+
+.star{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stb{background:var(--bg);border:2px solid var(--pu);border-radius:10px;padding:8px;font-size:13px;min-height:84px;display:flex;flex-direction:column;gap:3px}
+.stb b{font:800 13px Montserrat,sans-serif;color:var(--pu);overflow-wrap:anywhere}.stb.f{border-color:var(--or);background:var(--orbg)}.stb.f b{color:light-dark(#b8560f,#ffb27a)}
+.stb span{overflow-wrap:anywhere}
+#stSql{white-space:pre-wrap;font-size:13px}
+
+.relrow{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;margin-bottom:8px}
+.relrow.ok{background:var(--grbg)}
+.relopt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#arOut{white-space:pre;overflow-x:auto;font-size:12.5px;min-height:260px}
+#sim1 .sim{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:1000px){#sim1 .sim{grid-template-columns:minmax(0,1fr)}}
+.choices button.sel{outline:3px solid var(--pu);outline-offset:1px}
+</style>
+</head>
+<body class="locked booting">
+<div id="bootMsg" role="status">Cargando…</div>
+<div id="gate">
+  <div class="gcard">
+    <div class="gtop"><span class="gmark">DACD</span><h1 style="font-size:clamp(26px,4vw,36px)">Ruta de conocimiento Microsoft Fabric</h1><p class="note" style="margin:6px 0 0">Módulo F4B-03 · Examen y laboratorio integrador de Fundamentos</p></div>
+    <form id="gForm" autocomplete="on">
+      <label class="fl" for="gEmail">Correo institucional</label><input class="in" id="gEmail" type="email" autocomplete="username" required>
+      <label class="fl" for="gPass">Contraseña</label><input class="in" id="gPass" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="btn" id="gBtn" style="margin-top:16px;width:100%">Ingresar</button>
+      <p class="lmsg" id="gMsg" role="status"></p>
+      <p class="note">¿Todavía no tiene cuenta? <a href="./">Regístrese en la página principal del curso</a>.</p>
+    </form>
+    <div id="gWait" hidden>
+      <h3 id="gWaitT">Solicitud pendiente</h3>
+      <p id="gWaitP">Su registro está pendiente de aprobación por la administración del curso.</p>
+      <button class="btn sec" id="gOther">Salir</button>
+    </div>
+  </div>
+</div>
+
+<nav class="navbar" aria-label="Menú del módulo"><div class="navin">
+  <a class="brand" href="./"><i>DACD</i><span>Fabric · F4B-03</span></a>
+  <div class="nav"><a class="ext" href="./">← Mis cursos</a><a href="#inicio">Inicio</a><a href="#lecciones">Repaso</a><a href="#simuladores">Simuladores</a><a href="#autoevaluacion">Simulacro</a><a href="#laboratorio">Laboratorio</a><a href="#insumos">Insumos</a></div>
+</div></nav>
+<header class="band top"><div class="wrap">
+  <h1>Simulacro y examen AI-300</h1>
+  <p class="lead">Cierre de la ruta de científicos. Conozca cómo es el examen, practique con un simulacro de 40 preguntas con el peso de los cinco dominios de la guía AI-300 y prepare el día del examen para obtener la certificación Machine Learning Operations Engineer Associate.</p>
+</div></header>
+
+
+<section class="band me" aria-label="Su avance"><div class="wrap mebox">
+  <div class="mehead"><div><h3 id="meName">Su avance en el F4B-03</h3><p class="note" id="meSync">Conectando…</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="perf">Perfil: <b class="pill" id="mePerfilTxt">—</b></span><button class="btn sec" id="meOut">Salir</button></div></div>
+  <div class="meparts" id="meParts"></div>
+</div></section>
+
+<section class="band" id="como" data-tab="inicio"><div class="wrap">
+  <h2>Cómo usar este material</h2>
+  <div class="sim" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));margin-top:10px">
+    <div class="card">
+      <h3>Qué demuestra al terminar</h3>
+      <ol class="obj">
+        <li><span>Que conoce el formato, las reglas y la estrategia del examen AI-300.</span></li>
+        <li><span>Que responde preguntas de los cinco dominios con el peso de la guía oficial.</span></li>
+        <li><span>Que tiene un plan concreto para el día del examen.</span></li>
+      </ol>
+      <p class="note">Obligatorio para científicos y jefatura. Para dar por cumplido el módulo: simulacro con 28 o más de 40 y laboratorio completo. El simulacro es de la DACD; no reproduce preguntas reales del examen.</p>
+    </div>
+    <div class="card">
+      <h3>Ruta sugerida (2 a 3 semanas)</h3>
+      <ol class="steps">
+        <li><b>Repaso</b> de formato, estrategia y los cinco dominios (60 min).</li>
+        <li><b>4 simuladores</b> (40 min).</li>
+        <li><b>Simulacro</b> de 40 preguntas (75 min, sin pausas). Las respuestas se muestran al terminar; cada intento queda registrado.</li>
+        <li><b>Laboratorio</b>: evaluación de práctica oficial, programación del examen y plan del día.</li>
+        <li><b>Examen AI-300</b> en Pearson VUE, en centro o en línea.</li>
+      </ol>
+      <p class="note">Distribución del simulacro: 7 de infraestructura MLOps, 11 de ciclo de vida de modelos, 9 de infraestructura GenAIOps, 6 de calidad y observabilidad y 7 de optimización.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="guia" data-tab="lecciones"><div class="wrap">
+  <div class="qhead"><h2>Repaso para el examen</h2><span class="note" id="lesScore"></span></div>
+  <div class="bar" aria-hidden="true"><i id="lesBar"></i></div>
+  <p>Formato y estrategia del examen y un repaso de lo esencial de los cinco dominios, con una pregunta de control por lección.</p>
+  <div class="lesidx" id="lesIdx"></div>
+  <div id="lessons"></div>
+</div></section>
+
+<section class="band" data-tab="simuladores"><div class="wrap">
+  <h2>Simuladores</h2>
+  <p>Practique cada concepto con las manos. Haga los cuatro simuladores en orden; cada uno trae instrucciones y la conclusión a la que debe llegar.</p>
+  <div class="subnav" id="simNav"></div>
+</div></section>
+<section class="band alt" id="sim1" data-tab="simuladores" data-sub="s1" data-label="Caso de estudio"><div class="wrap">
+  <h2>Simulador 1. Caso de estudio: Financiera Horizonte</h2>
+  <p>Como en los casos de estudio del examen: la Financiera Horizonte (ficticia) lleva a producción un modelo de riesgo y un asistente de preguntas frecuentes. Elija el recurso o la técnica para cada requisito.</p>
+  <div class="sim">
+    <div class="panel"><h3>Requisitos del caso</h3><div id="arList"></div><p class="fb" id="arFb"></p></div>
+    <div class="panel"><h3>Solución</h3><pre id="arOut"></pre></div>
+  </div>
+  <div class="howto">
+    <h3>Cómo usar este simulador</h3>
+    <ol>
+      <li>Busque la palabra clave de cada requisito: “sin secretos”, “reproducible”, “en milisegundos”, “10 % del tráfico”, “inventa”.</li>
+      <li>La solución se completa a la derecha a medida que acierta.</li>
+    </ol>
+    <p class="end"><b>Conclusión:</b> el AI-300 combina dos mundos sobre la misma disciplina: Azure Machine Learning para el modelo clásico y Microsoft Foundry para la IA generativa, ambos con IaC, identidades, evaluación y monitoreo.</p>
+  </div>
+</div></section>
+
+<section class="band" id="lenguaje" data-tab="simuladores" data-sub="s2" data-label="Qué lenguaje"><div class="wrap">
+  <h2>Simulador 2. ¿Azure Machine Learning o Microsoft Foundry?</h2>
+  <p>Elija el servicio y la pieza que resuelven cada tarea.</p>
+  <div class="bar" aria-hidden="true"><i id="s2Bar"></i></div><p class="note" id="s2Score"></p>
+  <div class="scen" id="s2"></div>
+</div></section>
+
+<section class="band alt" id="diagnostico" data-tab="simuladores" data-sub="s3" data-label="Estrategia"><div class="wrap">
+  <h2>Simulador 3. Estrategia durante el examen</h2>
+  <p>Elija la mejor decisión en cada situación del examen.</p>
+  <div class="bar" aria-hidden="true"><i id="s3Bar"></i></div><p class="note" id="s3Score"></p>
+  <div class="scen" id="s3"></div>
+</div></section>
+
+<section class="band" id="copia" data-tab="simuladores" data-sub="s4" data-label="Verdadero o falso"><div class="wrap">
+  <h2>Simulador 4. ¿Verdadero o falso sobre el examen?</h2>
+  <p>Confirme lo que sabe del AI-300 y de las reglas del examen.</p>
+  <div class="bar" aria-hidden="true"><i id="s4Bar"></i></div><p class="note" id="s4Score"></p>
+  <div class="scen" id="s4"></div>
+</div></section>
+
+<section class="band alt" id="quiz" data-tab="autoevaluacion"><div class="wrap">
+  <h2>Simulacro AI-300: 40 preguntas</h2>
+  <div class="white">
+    <div class="qhead"><h3 id="qNum"></h3><span class="note" id="qPts"></span></div>
+    <div class="bar" aria-hidden="true"><i id="qBar"></i></div>
+    <div id="qBox"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn sec" id="qPrev">Anterior</button><button class="btn" id="qNext">Siguiente</button><button class="btn sec" id="qReset">Reiniciar</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="lab" data-tab="laboratorio"><div class="wrap">
+  <h2>Laboratorio: preparación y día del examen</h2>
+  <p>Convierta el resultado del simulacro en un plan, practique con las herramientas oficiales y deje todo listo para el día del examen. Abra cada paso para ver qué revisar.</p>
+  <div class="bar" aria-hidden="true"><i id="lBar"></i></div><p class="note" id="lScore"></p>
+  <div class="copyrow"><h3>Plantilla del plan de preparación</h3><button class="btn sec" id="csvCopy">Copiar plantilla</button></div>
+  <pre id="csv">PLAN DE PREPARACIÓN AI-300 — Nombre: ____________
+
+Fecha objetivo del examen: ____/____/______   Modalidad: centro / en línea
+
+Resultado del simulacro F4B-03: ___/40   Evaluación de práctica oficial: ___ %
+
+1 · Infraestructura MLOps (15–20 %)        Errores: ___   Repasar: F4B-01
+2 · Ciclo de vida de modelos (25–30 %)     Errores: ___   Repasar: F2B-03, F2B-04, F3-02, F4B-01
+3 · Infraestructura GenAIOps (20–25 %)     Errores: ___   Repasar: F4B-02
+4 · Calidad y observabilidad (10–15 %)     Errores: ___   Repasar: F4B-02
+5 · Optimización GenAI (10–15 %)           Errores: ___   Repasar: F4B-02
+
+Semana 1: _______________________________________________
+Semana 2: _______________________________________________
+Semana 3: simulacro de nuevo + evaluación de práctica + repaso de errores</pre>
+  <p class="note" id="csvMsg">Péguela en su hoja Seguimiento o en un documento personal.</p>
+  <ul class="check" id="labList"></ul>
+  <button class="btn sec" id="lReset" style="margin-top:14px">Reiniciar checklist</button>
+</div></section>
+
+<section class="band alt" id="insumos" data-tab="insumos"><div class="wrap">
+  <h2>Insumos adicionales</h2>
+  <div class="sim" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr))">
+    <div class="card">
+      <h3>Recursos oficiales</h3>
+      <ul>
+        <li><a href="https://learn.microsoft.com/credentials/certifications/exams/ai-300/">Página del examen AI-300</a></li>
+        <li><a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-300">Guía de estudio AI-300</a></li>
+        <li><a href="https://aka.ms/AI300-PA">Evaluación de práctica AI-300</a></li>
+        <li><a href="https://learn.microsoft.com/credentials/support/exam-duration-exam-experience">Duración y experiencia del examen</a></li>
+      </ul>
+      <h3 style="margin-top:14px">Lista del día del examen</h3>
+      <ul>
+        <li>Identificación oficial vigente con el mismo nombre del perfil.</li>
+        <li>En línea: prueba del sistema hecha, escritorio despejado, sin otras pantallas.</li>
+        <li>Llegar o conectarse 30 minutos antes.</li>
+        <li>El reloj no se detiene al consultar Microsoft Learn.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Glosario del examen</h3><dl class="glos" id="glos"></dl></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">DACD · Banco Popular · Ruta de conocimiento Microsoft Fabric, fase 4B, módulo F4B-03. Los contenidos resumen la documentación pública de Microsoft Learn; ante cualquier diferencia, manda la fuente oficial.</div></footer>
+<script src="lab-f4b3.js?v=1"></script>
+<script src="labvis.js?v=3"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='f4b3';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+['les','lab','qa','lq'].forEach(k=>{S[k]=S[k]||{}});S.sims=S.sims||{};['s1','s2','s3','s4'].forEach(k=>{S.sims[k]=S.sims[k]||{}});
+if(!S.intentos)S.intentos={};['qz'].forEach(k=>{S.intentos[k]=S.intentos[k]||[]});['lq','sim'].forEach(k=>{S.intentos[k]=S.intentos[k]||{}});
+const bump=(o,k)=>{o[k]=(o[k]||0)+1};
+const bumpSim=(s,i)=>{const m=S.intentos.sim;m[s]=m[s]||{};bump(m[s],i)};
+let pushRemote=()=>{},remoteT=null;
+const cnt=o=>Object.values(o||{}).filter(Boolean).length;
+const N={les:8,sim:4,qz:40,lab:10};
+function simsDone(sm){sm=sm||{};let n=0;if(cnt(sm.s1)>=8)n++;if(cnt(sm.s2)>=6)n++;if(cnt(sm.s3)>=6)n++;if(cnt(sm.s4)>=6)n++;return n}
+function summary(d){d=d||{};const les=cnt(d.les),sim=simsDone(d.sims),qn=Object.keys(d.qa||{}).length,qs=Object.keys(d.qa||{}).filter(k=>QZ[k]&&d.qa[k]===QZ[k][2]).length,lb=cnt(d.lab);return{les,sim,qn,qs,lb,pct:Math.round((les+sim+qn+lb)/(N.les+N.sim+N.qz+N.lab)*100)}}
+const pbar=(v,t)=>`<div class="bar"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`;
+function myProg(){const s=summary(S);
+  $('meParts').innerHTML=[['Repaso',s.les,N.les],['Simuladores',s.sim,N.sim],['Preguntas respondidas',s.qn,N.qz],['Laboratorio',s.lb,N.lab]].map(p=>`<div class="mp"><small>${p[0]}</small><strong>${p[1]} / ${p[2]}</strong>${pbar(p[1],p[2])}</div>`).join('')+`<div class="mp tot"><small>Avance del módulo</small><strong>${s.pct}%</strong>${pbar(s.pct,100)}</div>`}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}myProg();clearTimeout(remoteT);remoteT=setTimeout(()=>pushRemote(),900)};
+const sync=t=>{$('meSync').textContent=t};
+
+/* ===== Simulador 1: arquitectura de punta a punta ===== */
+const AROPT=['Identidad administrada','Environment','Sweep job','Online endpoint','Reparto de tráfico','Monitoreo de modelos','Evaluación de groundedness','Búsqueda híbrida'];
+const ARST=[
+ ['El workspace debe leer el almacenamiento sin secretos en el código.','Identidad administrada','Acceso con RBAC sin claves.'],
+ ['El entrenamiento debe ser reproducible con las mismas versiones de paquetes.','Environment','Imagen y dependencias versionadas.'],
+ ['Probar 50 combinaciones de hiperparámetros con parada temprana.','Sweep job','Muestreo y terminación temprana.'],
+ ['El sistema de originación pide la probabilidad de mora en milisegundos.','Online endpoint','Inferencia en tiempo real.'],
+ ['La versión 2 del modelo debe recibir solo el 10 % del tráfico al principio.','Reparto de tráfico','Despliegue progresivo con reversión.'],
+ ['Avisar si la distribución de ingresos de los solicitantes cambia.','Monitoreo de modelos','Deriva de datos.'],
+ ['El asistente a veces inventa tasas que no están en los documentos.','Evaluación de groundedness','Mide si la respuesta se sostiene en el contexto.'],
+ ['El asistente falla con códigos de producto exactos.','Búsqueda híbrida','Palabras clave más búsqueda semántica.']];
+function drawAr(){const st=S.sims.s1;
+  $('arList').innerHTML=ARST.map((r,i)=>`<div class="relrow ${st[i]?'ok':''}"><b>${i+1}. ${esc(r[0])}</b>${st[i]?`<span class="pill">${esc(r[1])}</span>`:`<div class="relopt">${AROPT.map(o=>`<button class="mini" data-a="${i}" data-o="${o}">${o}</button>`).join('')}</div>`}</div>`).join('');
+  const ok=ARST.filter((r,i)=>st[i]).length;
+  $('arOut').textContent=ARST.map((r,i)=>`${i+1}. ${st[i]?r[1]:'?'}`).join('\n')+`\n\n${ok} de ${ARST.length} requisitos resueltos`}
+$('arList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.a,f=$('arFb');
+  if(b.dataset.o===ARST[i][1]){S.sims.s1[i]=1;f.className='fb show good';f.textContent=ARST[i][2];save();drawAr()}
+  else{f.className='fb show bad';f.textContent='No es la mejor opción. Busque la palabra clave del requisito.';bumpSim('s1',i);save()}});
+drawAr();
+
+/* ===== Simuladores 2 a 4 (motor de opciones) ===== */
+const SIMS={
+ s2:{opts:['Azure ML: batch endpoint','Azure ML: AutoML','Azure ML: registry','Foundry: modelo fundacional','Foundry: evaluación','Foundry: trazas'],items:[
+  ['Puntuar cada noche toda la cartera de créditos.','Azure ML: batch endpoint','Lotes asíncronos.'],
+  ['Explorar automáticamente algoritmos para un modelo tabular.','Azure ML: AutoML','Busca modelo y preprocesamiento.'],
+  ['Compartir el modelo aprobado entre los workspaces de desarrollo y producción.','Azure ML: registry','Activos compartidos.'],
+  ['Desplegar un modelo de lenguaje para resumir oficios.','Foundry: modelo fundacional','Serverless, administrado o PTU.'],
+  ['Medir relevancia y seguridad de las respuestas del asistente antes de publicarlo.','Foundry: evaluación','Métricas de calidad y riesgo.'],
+  ['Ver en qué paso se demoró una respuesta del agente.','Foundry: trazas','Observabilidad de extremo a extremo.']]},
+ s3:{opts:['Leer primero los requisitos del caso','Marcar para revisión y seguir','Consultar Microsoft Learn','Descartar opciones imposibles','Responder antes de avanzar'],items:[
+  ['Abre un caso de estudio con varias pestañas de requisitos técnicos y de negocio.','Leer primero los requisitos del caso','Las restricciones deciden la respuesta.'],
+  ['Una pregunta sobre un comando de CLI le toma más de 3 minutos.','Marcar para revisión y seguir','Vuelva al final.'],
+  ['Duda del nombre exacto de un parámetro de un YAML y le sobra tiempo.','Consultar Microsoft Learn','Está disponible; el reloj sigue corriendo.'],
+  ['Dos opciones usan un servicio que no corresponde a IA generativa.','Descartar opciones imposibles','Reduzca a dos y decida.'],
+  ['Está en una serie de preguntas que no permite volver atrás.','Responder antes de avanzar','No podrá regresar.'],
+  ['Quedan 10 minutos y 6 preguntas marcadas.','Marcar para revisión y seguir','Responda todas; no deje nada en blanco.']]},
+ s4:{opts:['Verdadero','Falso'],items:[
+  ['El AI-300 se aprueba con 700 o más.','Verdadero','Según la guía de estudio.'],
+  ['El AI-300 evalúa solo Microsoft Fabric.','Falso','Evalúa Azure Machine Learning y Microsoft Foundry.'],
+  ['El dominio de ciclo de vida de modelos pesa entre 25 % y 30 %.','Verdadero','Es el dominio más grande.'],
+  ['La guía espera conocimientos de infraestructura como código con Bicep y Azure CLI.','Verdadero','Forma parte del perfil del candidato.'],
+  ['En el examen se puede usar un asistente de IA para responder.','Falso','Solo se permite Microsoft Learn dentro del examen.'],
+  ['Puede haber preguntas sobre funciones en versión preliminar si son de uso común.','Verdadero','La mayoría son de disponibilidad general.']]}
+};
+function drawSim(k){const sm=SIMS[k],done=S.sims[k];
+  $(k).innerHTML=sm.items.map((it,i)=>`<div class="white"><h3>${esc(it[0])}</h3><div class="choices" data-s="${k}" data-i="${i}">${sm.opts.map(o=>`<button data-o="${esc(o)}" class="${done[i]&&o===it[1]?'right':''}" ${done[i]&&o!==it[1]?'disabled':''}>${esc(o)}</button>`).join('')}</div><div class="fb ${done[i]?'show good':''}" id="${k}f${i}">${done[i]?'Correcto. '+esc(it[2]):''}</div></div>`).join('');
+  simProg(k)}
+function simProg(k){const n=cnt(S.sims[k]),t=SIMS[k].items.length;$(k+'Bar').style.width=(n/t*100)+'%';$(k+'Score').textContent=n+' de '+t+' correctas'+(n===t?'. ¡Completo!':'')}
+['s2','s3','s4'].forEach(k=>{drawSim(k);$(k).addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const g=b.parentElement,i=+g.dataset.i,it=SIMS[k].items[i],ok=b.dataset.o===it[1],f=$(k+'f'+i);
+  if(ok){g.querySelectorAll('button').forEach(x=>{x.className=x===b?'right':'';x.disabled=x!==b});S.sims[k][i]=1;f.className='fb show good';f.textContent='Correcto. '+it[2];save();simProg(k)}
+  else{b.className='wrong';f.className='fb show bad';f.textContent='No es la mejor opción. Revise las pistas e intente de nuevo.';bumpSim(k,i);save()}})});
+
+/* ===== Lecciones ===== */
+const LES=[
+ {t:'Cómo es el examen',g:'Saber a qué se enfrenta.',
+  p:['El AI-300 (<i>Operationalizing Machine Learning and Generative AI Solutions</i>) otorga la certificación <b>Machine Learning Operations Engineer Associate</b>. Se aprueba con <b>700</b>.',
+     'Los exámenes de rol sin laboratorios duran <b>100 minutos</b> (120 de asiento) y suelen tener entre 40 y 60 preguntas, incluidos casos de estudio.',
+     'Pesos: infraestructura MLOps 15–20 %, ciclo de vida de modelos 25–30 %, infraestructura GenAIOps 20–25 %, calidad y observabilidad 10–15 %, optimización 10–15 %.'],
+  an:'Es un examen de operación: no basta con entrenar, hay que desplegar y mantener.',
+  dacd:'Corresponde a la ruta de científicos en la hoja de certificaciones de la DACD.',
+  k:['700 para aprobar.','100 minutos.','Cinco dominios.'],
+  q:['¿Qué dominio pesa más?',['Ciclo de vida de modelos','Optimización GenAI','Observabilidad'],0,'Correcto: 25–30 %.']},
+ {t:'Inscripción, modalidad y Learn',g:'Logística sin sorpresas.',
+  p:['Se programa desde la página del examen en Microsoft Learn y se presenta con <b>Pearson VUE</b>, en centro o en línea. El precio depende del país.',
+     'En los exámenes de rol se puede abrir <b>Microsoft Learn</b> en pantalla dividida, pero el reloj sigue corriendo.',
+     'Practique antes con el sandbox del examen y con la evaluación de práctica (aka.ms/AI300-PA).'],
+  an:'Como un vuelo: el trámite previo evita perder el viaje.',
+  dacd:'Coordine fecha y financiamiento con la jefatura.',
+  k:['Pearson VUE.','Learn con reloj corriendo.','Sandbox y práctica.'],
+  q:['¿Qué pasa con el reloj al consultar Learn?',['Sigue corriendo','Se detiene','Se reinicia'],0,'Correcto.']},
+ {t:'Estrategia de tiempo',g:'Administrar 100 minutos.',
+  p:['Promedie 1,5 a 2 minutos por pregunta; marque y siga cuando se atasque.',
+     'En casos de estudio, lea primero requisitos y restricciones; al terminar una sección normalmente no se puede volver.',
+     'Algunas series no permiten regresar; no deje preguntas en blanco.'],
+  an:'Una maratón se corre a ritmo.',
+  dacd:'El simulador de caso de estudio practica justamente leer la palabra clave.',
+  k:['Ritmo y revisión.','Requisitos primero.','Nada en blanco.'],
+  q:['¿Qué hace con una pregunta que lo atasca?',['Marcarla y seguir','Quedarse hasta resolverla','Dejarla en blanco'],0,'Correcto.']},
+ {t:'Repaso: infraestructura MLOps',g:'Dominio 1.',
+  p:['Workspace, datastores, compute targets, data assets, environments, componentes y registries.',
+     'Seguridad con identidades administradas, RBAC y red privada; IaC con Bicep, Azure CLI y GitHub Actions; código en Git.',
+     'Módulo de la ruta: F4B-01.'],
+  an:'La obra gris antes de amueblar.',
+  dacd:'Separar desarrollo y producción con IaC cumple controles de cambio.',
+  k:['Recursos y activos.','Identidad y red.','IaC.'],
+  q:['¿Qué comparte activos entre workspaces?',['Registry','Datastore','Compute instance'],0,'Correcto.']},
+ {t:'Repaso: ciclo de vida de modelos',g:'Dominio 2.',
+  p:['Entrenamiento con MLflow, AutoML, sweep jobs, pipelines y entrenamiento distribuido; comparación de jobs.',
+     'Registro de modelos MLflow, IA responsable, archivado; despliegue en online o batch endpoints con despliegue progresivo y reversión.',
+     'Monitoreo de deriva y desempeño con alertas o reentrenamiento. Módulos: F2B-03, F2B-04, F3-02 y F4B-01.'],
+  an:'Del laboratorio a la fábrica, con control de calidad continuo.',
+  dacd:'Es lo que ya hacen en Fabric, con más control de despliegue.',
+  k:['Entrenar y comparar.','Registrar y desplegar.','Monitorear.'],
+  q:['¿Qué endpoint responde en tiempo real?',['Online','Batch','Registry'],0,'Correcto.']},
+ {t:'Repaso: infraestructura GenAIOps',g:'Dominio 3.',
+  p:['Recursos y proyectos de Foundry con identidades, RBAC, red privada e IaC.',
+     'Modelos fundacionales con API serverless, cómputo administrado o PTU; selección de modelo y estrategias de versión.',
+     'Prompts diseñados, comparados en variantes y versionados en Git. Módulo: F4B-02.'],
+  an:'La misma disciplina de MLOps aplicada a modelos de lenguaje.',
+  dacd:'Base para los agentes de IA de la plataforma DACD.',
+  k:['Proyectos de Foundry.','Serverless, administrado, PTU.','Prompts en Git.'],
+  q:['¿Dónde se versionan los prompts?',['En Git','En el modelo','En el endpoint'],0,'Correcto.']},
+ {t:'Repaso: calidad, observabilidad y optimización',g:'Dominios 4 y 5.',
+  p:['Evaluación con conjuntos de prueba: groundedness, relevancia, coherencia, fluidez y evaluaciones de riesgo y seguridad, automatizadas.',
+     'Observabilidad: monitoreo continuo, latencia, tokens y costo, trazas y registros.',
+     'Optimización: fragmentos, umbrales, k, búsqueda híbrida, embeddings, pruebas A/B; ajuste fino con datos sintéticos revisados. Módulo: F4B-02.'],
+  an:'Medir, observar y mejorar, en ese orden.',
+  dacd:'En un banco, una respuesta inventada es un riesgo reputacional y regulatorio.',
+  k:['Evaluar.','Observar.','Optimizar RAG y ajuste fino.'],
+  q:['¿Qué mide groundedness?',['Si la respuesta se sostiene en el contexto','La velocidad','El costo'],0,'Correcto.']},
+ {t:'Después del examen',g:'Resultado, credencial y renovación.',
+  p:['Recibe el resultado con desglose por dominio: úselo para su plan de mejora.',
+     'Si no aprueba, revise la política de repetición de Microsoft antes de reprogramar.',
+     'Las certificaciones Associate vencen cada año y se renuevan con una evaluación en línea gratuita.'],
+  an:'La certificación es una señal de lo que ya sabe hacer.',
+  dacd:'Registre su credencial en la hoja Seguimiento.',
+  k:['Desglose por dominio.','Política de repetición.','Renovación anual gratuita.'],
+  q:['¿Cómo se renueva una certificación Associate?',['Con una evaluación gratuita anual','Pagando el examen de nuevo','No se renueva'],0,'Correcto.']}
+];
+const done=S.les;
+function lesProg(){const n=cnt(done);$('lesBar').style.width=(n/LES.length*100)+'%';$('lesScore').textContent=n+' de '+LES.length+' lecciones leídas';
+  $('lesIdx').innerHTML=LES.map((l,i)=>`<a href="#leccion-${i+1}" class="${done[i]?'done':''}">${done[i]?'✓ ':''}${i+1}. ${esc(l.t.split(':')[0])}</a>`).join('')}
+function drawLessons(){$('lessons').innerHTML=LES.map((l,i)=>`<article class="les" id="leccion-${i+1}"><header><div class="num">${i+1}</div><div><h3 style="font-size:clamp(19px,2.2vw,24px);font-weight:800">${esc(l.t)}</h3><p class="goal"><b>Objetivo:</b> ${esc(l.g)}</p></div></header>
+ <div class="lbody"><div>${l.p.map(x=>`<p>${x}</p>`).join('')}</div>
+ <div><div class="box an"><b>Para entenderlo</b>${esc(l.an)}</div><div class="box dacd"><b>En la DACD</b>${esc(l.dacd)}</div><div class="box err"><b>Puntos clave</b><ul class="keys">${l.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+ <div class="mc"><p>Compruebe su comprensión: ${esc(l.q[0])}</p><div class="choices" data-l="${i}">${l.q[1].map((o,j)=>`<button data-j="${j}" class="${S.lq[i]&&j===l.q[2]?'right':''}">${esc(o)}</button>`).join('')}</div><div class="fb ${S.lq[i]?'show good':''}" id="lf${i}">${S.lq[i]?esc(l.q[3]):''}</div>
+ <label style="display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer;min-height:44px"><input type="checkbox" data-done="${i}" ${done[i]?'checked':''} style="width:22px;height:22px;accent-color:var(--or)"> Marcar la lección como leída</label></div></article>`).join('');lesProg()}
+$('lessons').addEventListener('click',ev=>{const b=ev.target.closest('.choices button');if(!b)return;const g=b.parentElement,i=+g.dataset.l,q=LES[i].q,ok=+b.dataset.j===q[2],f=$('lf'+i);
+  if(ok){g.querySelectorAll('button').forEach(x=>{x.className=x===b?'right':''});f.className='fb show good';f.textContent=q[3];S.lq[i]=1;save()}else{bump(S.intentos.lq,i);save();b.className='wrong';f.className='fb show bad';f.textContent='No es la respuesta correcta. Vuelva a leer los párrafos de la izquierda e intente de nuevo.'}});
+$('lessons').addEventListener('change',ev=>{const c=ev.target;if(c.dataset.done===undefined)return;done[c.dataset.done]=c.checked;save();lesProg()});
+drawLessons();
+
+/* ===== Autoevaluación ===== */
+const QZ=[
+ ['¿Qué recurso conecta el workspace de Azure ML con una cuenta de almacenamiento?',['Datastore','Environment','Endpoint','Componente'],0,'Conexión al almacenamiento.'],
+ ['Varios científicos necesitan entrenar en nodos que se apaguen solos sin trabajos. ¿Qué crea?',['Compute cluster con mínimo 0 nodos','Compute instance por persona','Online endpoint','Registry'],0,'Escala a cero.'],
+ ['¿Qué activo fija versiones de Python y paquetes?',['Environment','Data asset','Datastore','Alias'],0,'Reproducibilidad.'],
+ ['Debe compartir un environment y un modelo entre los workspaces de desarrollo y producción. ¿Qué usa?',['Un registry','Copiar archivos','Un datastore compartido','Un sweep job'],0,'Activos entre workspaces.'],
+ ['¿Qué herramienta de IaC menciona la guía para desplegar workspaces?',['Bicep con Azure CLI','ARM a mano en el portal','Power Query','DAX'],0,'Más GitHub Actions.'],
+ ['Un flujo de GitHub Actions debe autenticarse en Azure sin contraseñas guardadas. ¿Qué usa?',['Federación OIDC con una identidad de Entra','Usuario y contraseña en el YAML','Una clave en el código','Nada'],0,'Inicio de sesión sin secretos.'],
+ ['¿Cómo restringe el acceso de red a un workspace?',['Endpoints privados o red virtual administrada','Cambiando el nombre','Con AutoML','Con un alias'],0,'Acceso privado.'],
+ ['¿Qué registra automáticamente parámetros y métricas del entrenamiento en Azure ML?',['MLflow','KQL','DAX','Bicep'],0,'Seguimiento de experimentos.'],
+ ['Quiere encontrar automáticamente el mejor algoritmo para un problema tabular. ¿Qué usa?',['AutoML','Un batch endpoint','Un registry','Un datastore'],0,'Explora modelos.'],
+ ['¿Qué job busca hiperparámetros con política de parada temprana?',['Sweep job','Command job sin cambios','Pipeline de datos','Online deployment'],0,'Por ejemplo, política bandit.'],
+ ['Entrenar un modelo profundo grande que no cabe en un solo nodo requiere…',['Entrenamiento distribuido','Un batch endpoint','Un alias','AutoML de series'],0,'Reparte el trabajo en varios nodos.'],
+ ['¿Qué encadena componentes reutilizables de preparación, entrenamiento y evaluación?',['Un pipeline de Azure ML','Un datastore','Un endpoint','Un environment'],0,'Pipelines con componentes.'],
+ ['¿Qué panel evalúa errores, explicabilidad y equidad de un modelo?',['El panel de IA responsable','El portal de costos','Monitor hub','KQL'],0,'Evaluación con principios de IA responsable.'],
+ ['El modelo usa features de una feature store. ¿Qué se empaqueta con el modelo?',['La especificación de recuperación de features','Las contraseñas','El dataset completo','Nada'],0,'Para recuperar las mismas features al inferir.'],
+ ['Necesita puntuar millones de registros cada noche sin respuesta inmediata. ¿Qué despliega?',['Batch endpoint','Online endpoint','Compute instance','AutoML'],0,'Lotes asíncronos.'],
+ ['Quiere enviar el 10 % del tráfico a la versión nueva. ¿Qué configura?',['Reparto de tráfico entre deployments del online endpoint','Dos workspaces','Un nuevo registry','Un sweep job'],0,'Despliegue progresivo.'],
+ ['La versión nueva falla tras recibir el 100 % del tráfico. ¿Qué hace primero?',['Devolver el tráfico al deployment anterior','Borrar el endpoint','Reentrenar de inmediato','Nada'],0,'Reversión segura.'],
+ ['¿Qué detecta el monitoreo cuando cambia la distribución de una variable de entrada?',['Deriva de datos','Sobreajuste','Fuga de información','Latencia'],0,'Data drift.'],
+ ['¿Dónde se crean los proyectos de IA generativa con modelos, agentes y evaluaciones?',['En Microsoft Foundry','En Power BI','En un datastore','En Fabric IQ'],0,'Recursos y proyectos de Foundry.'],
+ ['¿Qué mecanismo da acceso entre servicios de Foundry sin claves?',['Identidades administradas con RBAC','Claves en el código','Acceso anónimo','Un alias'],0,'Igual que en Azure ML.'],
+ ['Un piloto con poco tráfico quiere pagar solo por tokens usados. ¿Qué despliegue elige?',['API serverless','PTU','Cómputo administrado dedicado','Batch endpoint'],0,'Pago por uso.'],
+ ['Un asistente con tráfico alto y constante necesita latencia predecible. ¿Qué configura?',['Unidades de rendimiento aprovisionado (PTU)','API serverless sin límites','Un notebook','Un sweep job'],0,'Capacidad reservada.'],
+ ['Necesita un modelo abierto en máquinas dedicadas con control del entorno. ¿Qué usa?',['Cómputo administrado','API serverless','Un registry','Un datastore'],0,'Despliegue en cómputo propio.'],
+ ['¿Cómo elige entre varios modelos fundacionales para una tarea?',['Por calidad en la tarea, latencia, costo e idioma, con evaluación','Por el más grande','Por el más nuevo','Al azar'],0,'Selección con evidencia.'],
+ ['¿Cómo compara dos redacciones de un prompt?',['Con variantes evaluadas sobre un conjunto de prueba','Por votación del equipo','Por longitud','No se comparan'],0,'Decidir con métricas.'],
+ ['¿Dónde guarda las versiones de los prompts?',['En un repositorio Git','En la configuración del modelo sin historial','En un correo','En la caché'],0,'Con historial y revisión.'],
+ ['Un despliegue de modelo cambia de versión y quiere poder volver atrás. ¿Qué practica?',['Estrategia de versiones y despliegue con reversión','Sobrescribir sin registro','Borrar la anterior','Nada'],0,'Versionado de despliegues.'],
+ ['¿Qué métrica detecta respuestas inventadas que no están en el contexto?',['Groundedness','Fluidez','Coherencia','Latencia'],0,'Sustento en el contexto.'],
+ ['¿Qué evaluación busca contenido dañino o intentos de jailbreak?',['Riesgo y seguridad','Relevancia','Similitud','F1'],0,'Evaluaciones de seguridad.'],
+ ['¿Qué necesita para evaluar una app de IA generativa de forma repetible?',['Un conjunto de prueba con mapeo de campos','Solo opiniones','Un PTU','Un alias'],0,'Datos de prueba y mapeo.'],
+ ['El consumo de tokens se duplicó. ¿Qué métricas vigila?',['Costo: tokens y uso de recursos','Solo fluidez','Solo groundedness','Ninguna'],0,'Observabilidad de costo.'],
+ ['Una respuesta tardó 20 segundos. ¿Qué le muestra en qué paso?',['Trazas detalladas','Un sweep job','Un registry','El prompt'],0,'Tracing de extremo a extremo.'],
+ ['¿Qué permite vigilar calidad y seguridad con tráfico real?',['Monitoreo continuo en Foundry','Solo la evaluación inicial','Un datastore','AutoML'],0,'Producción observada.'],
+ ['El fragmento correcto existe pero mezcla varios temas y pierde. ¿Qué ajusta?',['Tamaño de fragmento y solape','La temperatura','El PTU','El alias'],0,'Fragmentos enfocados.'],
+ ['El asistente falla con códigos exactos de producto. ¿Qué implementa?',['Búsqueda híbrida (palabras clave + semántica)','Solo búsqueda semántica','Más temperatura','Ajuste fino inmediato'],0,'Combina recuperadores.'],
+ ['El modelo recibe fragmentos poco relacionados. ¿Qué ajusta?',['El umbral de similitud','El número de nodos','El environment','El registry'],0,'Descarta resultados débiles.'],
+ ['Los usuarios dicen “préstamo” y los documentos dicen “crédito”. ¿Qué ayuda?',['Un modelo de embeddings adecuado al dominio e idioma','Más fragmentos idénticos','Un batch endpoint','Bajar k a 0'],0,'Capta sinónimos.'],
+ ['¿Cómo decide si un cambio en el RAG mejora el sistema?',['Con métricas de relevancia y pruebas A/B sobre un conjunto de prueba','Probando una pregunta','Preguntando al modelo','No se mide'],0,'Evitar regresiones.'],
+ ['¿Cuándo conviene ajuste fino en lugar de RAG?',['Para un formato o estilo consistente','Para normativa que cambia cada mes','Para bajar costos de almacenamiento','Nunca'],0,'Conocimiento cambiante va por RAG.'],
+ ['Faltan ejemplos para un ajuste fino. ¿Qué hace?',['Generar datos sintéticos y revisarlos','Usar datos reales de clientes sin autorización','Saltar la evaluación','Duplicar los pocos ejemplos'],0,'Sintéticos con revisión.']
+];
+let qi=0;const qa=S.qa;
+function drawQ(){const q=QZ[qi],ans=qa[qi],dn=Object.keys(qa).length,fin=dn===QZ.length;
+  const pts=Object.keys(qa).filter(k=>QZ[k]&&qa[k]===QZ[k][2]).length;
+  $('qNum').textContent='Pregunta '+(qi+1)+' de '+QZ.length;
+  $('qPts').textContent=fin?pts+' correctas de '+QZ.length:dn+' de '+QZ.length+' respondidas';$('qBar').style.width=(dn/QZ.length*100)+'%';
+  const cls=i=>ans===undefined?'':(fin?(i===q[2]?'right':(i===ans?'wrong':'')):(i===ans?'sel':''));
+  $('qBox').innerHTML=`<p style="font-size:18px;font-weight:600;margin-top:12px">${esc(q[0])}</p><div class="choices" id="qCh">${q[1].map((o,i)=>`<button data-i="${i}" class="${cls(i)}" ${ans===undefined?'':'disabled'}>${esc(o)}</button>`).join('')}</div>`+(fin?`<div class="fb show ${ans===q[2]?'good':'bad'}">${esc((ans===q[2]?'Correcta. ':'Incorrecta. ')+q[3])}</div><p class="fb show ${pts>=28?'good':'bad'}" style="margin-top:12px"><b>Resultado del simulacro: ${pts}/40.</b> ${pts>=28?'Aprobado. Complete el laboratorio y programe su examen AI-300.':'Todavía no alcanza la meta (28 de 40). Repase sus errores con el plan y use Reiniciar para un nuevo intento; este intento queda registrado.'}</p>`:(ans!==undefined?'<p class="note" style="margin-top:10px">Respuesta guardada. Verá si acertó cuando termine el simulacro.</p>':''));
+  $('qPrev').disabled=qi===0;$('qNext').disabled=qi===QZ.length-1}
+$('qBox').addEventListener('click',ev=>{const b=ev.target.closest('#qCh button');if(!b||qa[qi]!==undefined)return;qa[qi]=+b.dataset.i;save();if(qi<QZ.length-1&&Object.keys(qa).length<QZ.length)qi++;drawQ()});
+$('qPrev').onclick=()=>{if(qi>0){qi--;drawQ()}};$('qNext').onclick=()=>{if(qi<QZ.length-1){qi++;drawQ()}};
+$('qReset').onclick=()=>{const n=Object.keys(qa).length;if(n){S.intentos.qz.push({t:Date.now(),ok:Object.keys(qa).filter(k=>QZ[k]&&qa[k]===QZ[k][2]).length,resp:n,ans:JSON.parse(JSON.stringify(qa))})}for(const k in qa)delete qa[k];save();qi=0;drawQ()};
+drawQ();
+
+/* ===== Laboratorio ===== */
+const LAB=[
+ ['Haga el simulacro','Meta: 28 de 40.',['Responda las 40 preguntas en 75 minutos, sin pausas.','Anote sus errores por dominio en la plantilla del plan.']],
+ ['Repase sus errores','Vuelva a los módulos.',['Para cada error, lea la explicación y vuelva al módulo indicado en el plan.','Si un tema no está en la ruta, búsquelo en la guía de estudio.']],
+ ['Haga la evaluación de práctica oficial','aka.ms/AI300-PA.',['Haga la evaluación de práctica y revise el detalle por dominio.','Repítala hasta mantener un resultado holgado, idealmente 80 % o más.']],
+ ['Pruebe el entorno del examen','Sandbox.',['Recorra el sandbox oficial para conocer la interfaz y los tipos de pregunta.','Ubique el botón de Microsoft Learn y el de marcar para revisión.']],
+ ['Practique búsquedas en Learn','Cronometradas.',['Busque, cronometrando, 5 detalles: YAML de sweep job, reparto de tráfico, registries, evaluadores de Foundry y PTU.','Meta: menos de 90 segundos por búsqueda.']],
+ ['Programe el examen','Con la jefatura.',['Acuerde fecha y financiamiento con la jefatura.','Programe con Pearson VUE en centro o en línea desde la página del examen.']],
+ ['Prepare la modalidad en línea','Si aplica.',['Haga la prueba del sistema en la computadora que usará.','Prepare un espacio despejado y la identificación vigente.']],
+ ['Repita el simulacro','Una semana antes.',['Reinicie y repita el simulacro.','Compare por dominio con el primer intento.']],
+ ['Presente el examen','El día.',['Llegue o conéctese 30 minutos antes.','Requisitos primero, marcar y seguir, nada en blanco.']],
+ ['Registre el resultado','Y la renovación.',['Registre el resultado y el desglose en la hoja Seguimiento.','Anote la renovación anual gratuita en su calendario.']]
+];
+const lab=S.lab;
+function labProg(){const n=cnt(lab);$('lBar').style.width=(n/LAB.length*100)+'%';$('lScore').textContent=n+' de '+LAB.length+' pasos completados'}
+function drawLab(){$('labList').innerHTML=LAB.map((l,i)=>`<li><label for="lab${i}"><input type="checkbox" id="lab${i}" data-i="${i}" ${lab[i]?'checked':''}><div><b>${i+1}. ${esc(l[0])}</b><span>${esc(l[1])}</span></div></label><details class="sub" style="padding:0 12px 4px 50px"><summary>Ver el paso a paso y cómo se ve en Fabric</summary><ol>${l[2].map(x=>`<li><code style="font-family:inherit">${esc(x)}</code></li>`).join('')}</ol>${window.LabVis?LabVis.step(i):''}</details></li>`).join('');labProg()}
+$('labList').addEventListener('change',ev=>{const c=ev.target;if(c.dataset.i===undefined)return;lab[c.dataset.i]=c.checked;save();labProg()});
+$('lReset').onclick=()=>{for(const k in lab)delete lab[k];save();drawLab()};
+drawLab();
+$('csvCopy').onclick=()=>{try{navigator.clipboard.writeText($('csv').textContent).then(()=>{$('csvMsg').textContent='Plantilla copiada. Péguela en su hoja Seguimiento o en un documento personal.'},()=>{$('csvMsg').textContent='Seleccione el texto y cópielo manualmente.'})}catch(e){$('csvMsg').textContent='Seleccione el texto y cópielo manualmente.'}};
+
+/* ===== Glosario ===== */
+const GL=[['AI-300','Examen de Machine Learning Operations Engineer Associate.'],['Escala de 700','Puntaje mínimo para aprobar.'],['Caso de estudio','Escenario con requisitos y varias preguntas.'],['Marcar para revisión','Señalar una pregunta para volver al final.'],['Evaluación de práctica','Prueba oficial de estilo similar al examen.'],['Sandbox del examen','Recorrido de la interfaz sin preguntas reales.'],['Pearson VUE','Proveedor que aplica el examen.'],['Renovación','Evaluación anual gratuita para mantener la certificación.']];
+$('glos').innerHTML=GL.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('');
+
+/* ===== Restaurar y exponer ===== */
+function mergeTries(T,src){if(!src||typeof src!=='object')return;const seen=new Set((T.qz||[]).map(a=>a.t));(src.qz||[]).forEach(a=>{if(a&&!seen.has(a.t)){T.qz.push(a);seen.add(a.t)}});T.qz.sort((a,b)=>a.t-b.t);
+  Object.entries(src.lq||{}).forEach(([k,v])=>{T.lq[k]=Math.max(T.lq[k]||0,+v||0)});Object.entries(src.sim||{}).forEach(([s,m])=>{T.sim[s]=T.sim[s]||{};Object.entries(m||{}).forEach(([k,v])=>{T.sim[s][k]=Math.max(T.sim[s][k]||0,+v||0)})})}
+function mergeIn(r){r=r||{};mergeTries(S.intentos,r.intentos);['les','lab','qa','lq'].forEach(k=>{const src=r[k];if(src&&typeof src==='object')Object.keys(src).forEach(x=>{if(S[k][x]===undefined||S[k][x]===false)S[k][x]=src[x]})});
+  const rs=r.sims||{};['s1','s2','s3','s4'].forEach(k=>{if(rs[k]&&typeof rs[k]==='object')Object.assign(S.sims[k],rs[k])})}
+function restoreAll(){drawLessons();drawLab();drawQ();drawAr();['s2','s3','s4'].forEach(drawSim);myProg()}
+function resetLocal(){S.intentos={qz:[],lq:{},sim:{}};['les','lab','qa','lq'].forEach(k=>{for(const x in S[k])delete S[k][x]});['s1','s2','s3','s4'].forEach(k=>{for(const x in S.sims[k])delete S.sims[k][x]});restoreAll()}
+function payload(){const s=summary(S);return JSON.parse(JSON.stringify({les:S.les,lab:S.lab,qa:S.qa,lq:S.lq,sims:S.sims,intentos:S.intentos,pct:s.pct,qn:s.qn,qs:s.qs,lecciones:s.les,simuladores:s.sim,laboratorio:s.lb}))}
+myProg();
+window.F4B3={S,save,sync,mergeIn,restoreAll,resetLocal,payload,LES,QZ,LAB,setPush:f=>{pushRemote=f}};
+}
+</script>
+<script>
+{
+/* Navegación por pestañas: cada opción del menú muestra solo su sección */
+const $$=s=>[...document.querySelectorAll(s)];
+const secs=$$('[data-tab]');
+const names=[...new Set(secs.map(t=>t.dataset.tab))];
+const links=$$('.navbar .nav a[href^="#"]');
+const label=n=>{const a=links.find(x=>x.getAttribute('href')==='#'+n);return a?a.textContent.trim():n};
+/* botones Anterior / Siguiente al pie de cada pestaña */
+const subsOf=n=>secs.filter(s=>s.dataset.tab===n&&s.dataset.sub);
+if(!document.body.hasAttribute('data-notabnext'))names.forEach((n,i)=>{const ss=subsOf(n);
+  if(ss.length){ss.forEach((s,j)=>{const w=s.querySelector('.wrap')||s;const d=document.createElement('div');d.className='tabnext';
+    const prev=j>0?`<a href="#simuladores-${ss[j-1].dataset.sub}">← ${ss[j-1].dataset.label}</a>`:(i>0?`<a href="#${names[i-1]}">← ${label(names[i-1])}</a>`:'');
+    const next=j<ss.length-1?`<a class="nx" href="#simuladores-${ss[j+1].dataset.sub}">Siguiente simulador: ${ss[j+1].dataset.label} →</a>`:(i<names.length-1?`<a class="nx" href="#${names[i+1]}">Siguiente: ${label(names[i+1])} →</a>`:'');
+    d.innerHTML=prev+next;w.appendChild(d)});return}
+  const last=secs.filter(s=>s.dataset.tab===n).pop();const w=last.querySelector('.wrap')||last;
+  const d=document.createElement('div');d.className='tabnext';
+  d.innerHTML=(i>0?`<a href="#${names[i-1]}">← ${label(names[i-1])}</a>`:'')+(i<names.length-1?`<a class="nx" href="#${names[i+1]}">Siguiente: ${label(names[i+1])} →</a>`:'');
+  if(d.innerHTML)w.appendChild(d)});
+/* sub-pestañas de simuladores */
+const subs=secs.filter(s=>s.dataset.sub);
+const subnav=document.getElementById('simNav');
+if(subnav)subnav.innerHTML=subs.map(s=>`<a href="#simuladores-${s.dataset.sub}" data-s="${s.dataset.sub}">${s.dataset.label||s.dataset.sub}</a>`).join('');
+/* lecciones: una a la vez */
+const lesBox=document.getElementById('lessons');
+let curLes=1;
+function applyLessons(){if(!lesBox)return;const arts=[...lesBox.querySelectorAll('.les')];if(!arts.length)return;curLes=Math.min(Math.max(1,curLes),arts.length);
+  arts.forEach((a,i)=>{a.hidden=i+1!==curLes});
+  let pg=document.getElementById('lesPager');if(!pg){pg=document.createElement('div');pg.id='lesPager';pg.className='pager';lesBox.after(pg)}
+  pg.innerHTML=(curLes>1?`<a class="btn sec" href="#lecciones-${curLes-1}">← Lección ${curLes-1}</a>`:'<span></span>')+`<span class="note" style="align-self:center">Lección ${curLes} de ${arts.length}</span>`+(curLes<arts.length?`<a class="btn" href="#lecciones-${curLes+1}">Lección ${curLes+1} →</a>`:'<span></span>');
+  $$('#lesIdx a').forEach((a,i)=>{a.setAttribute('href','#lecciones-'+(i+1));a.classList.toggle('cur',i+1===curLes)})}
+if(lesBox)new MutationObserver(()=>applyLessons()).observe(lesBox,{childList:true});
+const idx=document.getElementById('lesIdx');if(idx)new MutationObserver(()=>applyLessons()).observe(idx,{childList:true});
+function show(){const h=decodeURIComponent((location.hash||'').slice(1));let tab=names[0],sub=null,m;
+  if(m=h.match(/^lecciones?-(\d+)$/)){tab='lecciones';curLes=+m[1]}
+  else if(m=h.match(/^simuladores-(s\d)$/)){tab='simuladores';sub=m[1]}
+  else if(names.includes(h))tab=h;
+  else if(h){const el=document.getElementById(h);const host=el&&el.closest('[data-tab]');if(host){tab=host.dataset.tab;sub=host.dataset.sub||null}}
+  if(tab==='admin'&&!document.body.classList.contains('is-admin'))tab=names[0];
+  if(tab==='simuladores'&&!sub)sub=(subs[0]&&subs[0].dataset.sub)||null;
+  secs.forEach(s=>{s.hidden=s.dataset.tab!==tab||(s.dataset.sub&&s.dataset.sub!==sub)});
+  links.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+tab));
+  if(subnav)subnav.querySelectorAll('a').forEach(a=>a.classList.toggle('act',a.dataset.s===sub));
+  const hd=document.querySelector('header.top');if(hd)hd.classList.toggle('compact',tab!==names[0]);
+  applyLessons();
+  window.dispatchEvent(new Event('resize'));
+  window.scrollTo({top:0})}
+window.addEventListener('hashchange',show);show();
+window.TABS={show};
+}
+
+</script>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyA05zxFVcJzqLF859hDAiscdX5d4owti4E",
+  authDomain: "curso-fabric-dacd.firebaseapp.com",
+  projectId: "curso-fabric-dacd",
+  storageBucket: "curso-fabric-dacd.firebasestorage.app",
+  messagingSenderId: "710076720357",
+  appId: "1:710076720357:web:3533bf72aadd41ea42e00c"
+};
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,serverTimestamp,FieldPath} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const F=window.F4B3,$=id=>document.getElementById(id);
+const gm=(t,k)=>{const m=$('gMsg');m.textContent=t||'';m.className='lmsg'+(k?' '+k:'')};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);auth.languageCode='es';
+const errTxt=e=>({'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'No encontramos ese correo. Regístrese en la página principal.','auth/too-many-requests':'Demasiados intentos. Espere unos minutos.','auth/invalid-email':'El correo no es válido.','auth/network-request-failed':'No hay conexión con el registro del curso.'}[e&&e.code]||'No se pudo ingresar. Intente de nuevo.');
+$('gForm').addEventListener('submit',async ev=>{ev.preventDefault();$('gBtn').disabled=true;gm('Ingresando…');
+  try{await signInWithEmailAndPassword(auth,$('gEmail').value.trim().toLowerCase(),$('gPass').value)}catch(e){gm(errTxt(e),'err')}finally{$('gBtn').disabled=false}});
+const out=()=>{try{localStorage.removeItem('fabSession')}catch(e){}return signOut(auth).then(()=>location.reload())};$('meOut').onclick=out;$('gOther').onclick=out;
+let entered=false,unsub=null;
+const unboot=()=>document.body.classList.remove('booting');
+const sess=on=>{try{on?localStorage.setItem('fabSession','1'):localStorage.removeItem('fabSession')}catch(e){}};
+onAuthStateChanged(auth,async u=>{
+  if(unsub){unsub();unsub=null}entered=false;
+  if(!u){sess(0);document.body.classList.add('locked');$('gForm').hidden=false;$('gWait').hidden=true;unboot();return}
+  sess(1);
+  const email=(u.email||'').toLowerCase();
+  let owner=null;try{owner=localStorage.getItem('f101owner')}catch(e){}
+  if(owner!==u.uid){try{localStorage.removeItem('f101');localStorage.removeItem('f102');localStorage.removeItem('f103');localStorage.removeItem('f104');localStorage.removeItem('f105');localStorage.removeItem('f106');localStorage.removeItem('f107');localStorage.removeItem('f108');localStorage.removeItem('f109');localStorage.removeItem('f2a1');localStorage.removeItem('f2b1');localStorage.removeItem('f2a2');localStorage.removeItem('f2b2');localStorage.removeItem('f2a3');localStorage.removeItem('f2b3');localStorage.removeItem('f2a4');localStorage.removeItem('f2b4');localStorage.removeItem('f2a5');localStorage.removeItem('f2a6');localStorage.removeItem('f301');localStorage.removeItem('f302');localStorage.removeItem('f303');localStorage.removeItem('f401');localStorage.removeItem('f402');localStorage.removeItem('f4b1');localStorage.removeItem('f4b2');localStorage.removeItem('f4b3');localStorage.setItem('f101owner',u.uid)}catch(e){}if(owner!==null){location.reload();return}F.resetLocal()}
+  let admin=false;try{admin=(await getDoc(doc(db,'admins',u.uid))).exists()}catch(e){}
+  try{if(sessionStorage.getItem('fabIn')!==u.uid){await updateDoc(doc(db,'participants',email),{ultimoIngreso:serverTimestamp()});sessionStorage.setItem('fabIn',u.uid)}}catch(e){}
+  unsub=onSnapshot(doc(db,'participants',email),s=>{const p=s.data()||{};
+    if(admin||p.estado==='Aprobado'){if(!entered){entered=true;enter(u,email,p,admin)}}
+    else{document.body.classList.add('locked');unboot();$('gForm').hidden=true;$('gWait').hidden=false;
+      if(!s.exists()){$('gWaitT').textContent='No encontramos su registro';$('gWaitP').textContent='Regístrese primero en la página principal del curso.'}
+      else if(p.estado==='Rechazado'){$('gWaitT').textContent='Solicitud no aprobada';$('gWaitP').textContent='Su solicitud no fue aprobada. Comuníquese con la jefatura de la DACD.'}}},()=>{});
+});
+async function enter(u,email,p,admin){
+  document.body.classList.remove('locked');unboot();
+  const nombre=p.nombre||email,perfil=p.perfil||'';
+  $('meName').textContent='Avance de '+nombre+' en el F4B-03';$('mePerfilTxt').textContent=perfil||(admin?'Administración':'—');
+  const ref=doc(db,'progress',u.uid);
+  try{const sn=await getDoc(ref);const m=sn.exists()&&sn.data().mods&&sn.data().mods.f4b3;if(m){F.mergeIn(m);F.restoreAll()}}catch(e){}
+  let writing=false,pending=false;
+  F.setPush(async()=>{pending=true;if(writing)return;writing=true;
+    while(pending){pending=false;F.sync('Guardando…');
+      try{await setDoc(ref,{email,nombre,perfil,updatedAt:serverTimestamp(),mods:{f4b3:F.payload()}},{mergeFields:['email','nombre','perfil','updatedAt',new FieldPath('mods','f4b3')]});F.sync('Avance guardado en el registro del curso.')}
+      catch(e){F.sync(e&&e.code==='permission-denied'?'No tiene permiso para guardar: su inscripción no está aprobada.':'No se pudo guardar ahora; se volverá a intentar con su próximo avance.')}}
+    writing=false});
+  F.save();F.sync('Conectado. Su avance se guarda automáticamente.');
+}
+</script>
+</body>
+</html>
