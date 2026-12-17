@@ -249,7 +249,7 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
 </div></nav>
 <header class="band top"><div class="wrap">
   <h1>Repaso con la guía de estudio AI-300: guía del módulo F4B-01</h1>
-  <p class="lead">El AI-300 certifica a quien opera modelos de machine learning y soluciones de IA generativa en Azure. Este módulo lleva lo que ya hizo en Fabric (MLflow, registro, puntuación y monitoreo) a Azure Machine Learning, y lo practica con MLflow en su propia computadora, sin necesitar una suscripción de Azure.</p>
+  <p class="lead">El AI-300 certifica a quien opera modelos de machine learning y soluciones de IA generativa en Azure. Este módulo lleva lo que ya hizo en Fabric (MLflow, registro, puntuación y monitoreo) a Azure Machine Learning: primero lo practica con MLflow en su computadora y luego lo ejecuta en Azure Machine Learning con una suscripción de prueba personal.</p>
 </div></header>
 
 
@@ -271,7 +271,7 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
         <li><span>Practicar seguimiento, barrido de hiperparámetros, registro y alias con MLflow.</span></li>
         <li><span>Medir deriva de datos con el índice de estabilidad poblacional (PSI).</span></li>
       </ol>
-      <p class="note">Obligatorio para científicos y jefatura. Requiere el nivel 2 de científicos (F2B-01 a F2B-04) y el F3-02.</p>
+      <p class="note">Obligatorio para científicos y jefatura. Requiere el nivel 2 de científicos (F2B-01 a F2B-04) y el F3-02. Los pasos en Azure se hacen con una cuenta gratuita de Azure creada con su correo personal (no el institucional), solo con datos ficticios.</p>
     </div>
     <div class="card">
       <h3>Los cinco dominios del AI-300</h3>
@@ -352,10 +352,10 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
 
 <section class="band" id="lab" data-tab="laboratorio"><div class="wrap">
   <h2>Laboratorio de repaso: MLOps con MLflow en su computadora</h2>
-  <p>Practicará el ciclo de un modelo con MLflow local, usando los mismos créditos ficticios del F3-02: barrido de hiperparámetros, comparación de runs, registro con alias y medición de deriva. Los pasos de Azure Machine Learning son de lectura y solo se ejecutan si la jefatura habilita una suscripción de prueba. Abra cada paso para ver el código y el resultado esperado.</p>
+  <p>Practicará el ciclo de un modelo con los mismos créditos ficticios del F3-02: primero con MLflow en su computadora (barrido, comparación, registro con alias y deriva) y después en Azure Machine Learning con su suscripción de prueba personal (workspace, cómputo, job de entrenamiento y endpoint en línea). Al terminar, elimine los recursos de Azure para no consumir el crédito. Abra cada paso para ver el código y el resultado esperado.</p>
   <div class="bar" aria-hidden="true"><i id="lBar"></i></div><p class="note" id="lScore"></p>
   <div class="copyrow"><h3>Script de práctica local (Python, datos ficticios)</h3><button class="btn sec" id="csvCopy">Copiar script</button></div>
-  <pre id="csv"># Práctica local de MLflow, sin Azure ni Fabric
+  <pre id="csv"># Práctica local de MLflow (pasos 2 a 6); también genera creditos.csv para Azure ML
 # Requisitos: pip install mlflow scikit-learn pandas
 import numpy as np, pandas as pd
 rng = np.random.default_rng(32)
@@ -385,6 +385,7 @@ creditos = pd.DataFrame({"credito_id": np.arange(1, n + 1), "fecha_formalizacion
     "plazo_meses": plazo, "tasa": tasa, "cuota_ingreso": cuota_ingreso, "antiguedad_laboral": antiguedad,
     "atrasos_12m": atrasos, "score_buro": score_buro, "dias_atraso_actual": dias_atraso_actual, "mora_90": mora_90})
 creditos["anio"] = pd.to_datetime(creditos["fecha_formalizacion"]).dt.year
+creditos.to_csv("creditos.csv", index=False)          # se usa en Azure ML como data asset
 
 import mlflow
 from mlflow.models import infer_signature
@@ -618,16 +619,16 @@ drawQ();
 
 /* ===== Laboratorio ===== */
 const LAB=[
- ['Haga su autodiagnóstico','Guía oficial AI-300.',['Abra la guía de estudio y califique cada habilidad de 1 a 3.','Marque cuáles ya vio en Fabric (MLflow, registro, lotes, monitoreo) y cuáles son nuevas (Azure ML, Foundry, IaC).']],
- ['Prepare MLflow local','Sin Azure.',['En su computadora, con Python 3.10 o superior: pip install mlflow scikit-learn pandas.','Cree una carpeta de práctica y guarde el script de esta página como lab_local.py.']],
- ['Ejecute el barrido','Cuatro runs.',['python lab_local.py','Qué observar: AUC de prueba 0,745 · 0,748 · 0,747 · 0,746 para C = 0,01 · 0,1 · 1 · 10.']],
+ ['Cree su suscripción de prueba','Correo personal.',['Cree una cuenta gratuita de Azure con su correo personal (no el institucional) en azure.microsoft.com/free.','Use solo datos ficticios en esta suscripción y anote la fecha en que vence el crédito.']],
+ ['Prepare MLflow local','En su computadora.',['Con Python 3.10 o superior: pip install mlflow scikit-learn pandas.','Guarde el script de esta página como lab_local.py en una carpeta de práctica.']],
+ ['Ejecute el barrido local','Cuatro runs.',['python lab_local.py','Qué observar: AUC de prueba 0,745 · 0,748 · 0,747 · 0,746 para C = 0,01 · 0,1 · 1 · 10, y el archivo creditos.csv en la carpeta.']],
  ['Compare los runs','Interfaz y código.',['mlflow ui --backend-store-uri sqlite:///mlflow.db y abra el experimento exp_mora_local.','Ordene por test_auc; repita con mlflow.search_runs en código.']],
- ['Registre con alias','Registro de modelos.',['Registre el mejor run como modelo_mora_local y asígnele el alias champion.','Cárguelo con models:/modelo_mora_local@champion. Qué observar: versión 1 y columnas de entrada desde ingreso_mensual.']],
- ['Mida la deriva con PSI','2024 contra 2025.',['Calcule el PSI de cuota_ingreso, score_buro e ingreso_mensual entre entrenamiento y prueba.','Qué observar: 0,020 · 0,018 · 0,028 (estable). Simule un buró 40 puntos más bajo: 0,476.']],
- ['Lea un job de Azure ML','YAML.',['Revise el ejemplo de command job y sweep job del detalle.','Identifique: script, environment, cómputo, entradas, métrica objetivo y política de parada.']],
- ['Lea el despliegue en línea','CLI v2.',['Revise los comandos az ml de endpoint, deployments y reparto de tráfico del detalle.','Escriba el comando para volver todo el tráfico a blue.']],
- ['Lea la infraestructura como código','Bicep y GitHub Actions.',['Revise el fragmento de Bicep y el flujo de GitHub Actions del detalle.','Anote dónde se usa identidad administrada y dónde se evitan secretos.']],
- ['Registre la evidencia','Evaluación de práctica.',['Haga la evaluación de práctica oficial (aka.ms/AI300-PA) y anote su resultado por dominio.','Pegue en la hoja Seguimiento la captura de exp_mora_local y su plan de estudio.']]
+ ['Registre con alias y mida la deriva','Registro y PSI.',['Registre el mejor run como modelo_mora_local con el alias champion.','Calcule el PSI 2024 contra 2025: 0,020 · 0,018 · 0,028; con el buró 40 puntos más bajo, 0,476.']],
+ ['Cree el workspace y el cómputo','Azure CLI.',['Instale Azure CLI y la extensión ml; inicie sesión con az login.','Cree el grupo rg-ai300-lab, el workspace mlw-ai300-lab y el compute cluster cpu-lab con mínimo 0 nodos.']],
+ ['Envíe el job de entrenamiento','Data asset y command job.',['Registre creditos.csv como data asset creditos_hist versión 1.','Cree src/train.py y job.yml del detalle y envíe con az ml job create.','Qué observar: el job termina y muestra test_auc 0,748 en el estudio.']],
+ ['Registre el modelo del job','Registro de Azure ML.',['En el estudio, abra el job y use Register model con tipo MLflow y la carpeta modelo.','Nómbrelo modelo_mora: queda la versión 1 enlazada al job.']],
+ ['Despliegue, pruebe y elimine un endpoint','Online endpoint.',['Cree el endpoint y el deployment blue con el modelo registrado (archivos del detalle).','Invoque con muestra.json. Qué observar: [1, 0] para los créditos 496 y 975.','Elimine el endpoint en cuanto termine: cobra mientras esté encendido.']],
+ ['Limpie y registre la evidencia','Crédito y evaluación de práctica.',['Elimine el grupo de recursos: az group delete -n rg-ai300-lab --yes.','Haga la evaluación de práctica (aka.ms/AI300-PA) y pegue en la hoja Seguimiento su resultado y la captura del job.']]
 ];
 const lab=S.lab;
 function labProg(){const n=cnt(lab);$('lBar').style.width=(n/LAB.length*100)+'%';$('lScore').textContent=n+' de '+LAB.length+' pasos completados'}

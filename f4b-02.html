@@ -249,7 +249,7 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
 </div></nav>
 <header class="band top"><div class="wrap">
   <h1>GenAIOps con Microsoft Foundry: evaluación y RAG. Guía del módulo F4B-02</h1>
-  <p class="lead">Cubre la otra mitad del AI-300: cómo se despliegan y versionan modelos y prompts en Microsoft Foundry, cómo se evalúa la calidad y la seguridad de una aplicación de IA generativa, cómo se observa en producción y cómo se optimiza un sistema RAG. Practicará la evaluación de la recuperación con un experimento local que no requiere Azure.</p>
+  <p class="lead">Cubre la otra mitad del AI-300: cómo se despliegan y versionan modelos y prompts en Microsoft Foundry, cómo se evalúa la calidad y la seguridad de una aplicación de IA generativa, cómo se observa en producción y cómo se optimiza un sistema RAG. Practicará la evaluación de la recuperación con un experimento local y luego desplegará un modelo y evaluará respuestas en Microsoft Foundry con su suscripción de prueba personal.</p>
 </div></header>
 
 
@@ -279,10 +279,9 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
         <li><b>Recorra las 7 lecciones</b> (70 min).</li>
         <li><b>Haga los 4 simuladores</b> (30 min).</li>
         <li><b>Responda la autoevaluación</b> (15 min). Meta: 8 de 10.</li>
-        <li><b>Haga el laboratorio local</b> (2 horas): evaluación de la recuperación.</li>
-        <li><b>Opcional:</b> repita la evaluación en un proyecto de Foundry, solo si la jefatura habilita una suscripción de prueba.</li>
+        <li><b>Haga el laboratorio</b> (2 horas y media): evaluación local de la recuperación y evaluación en Foundry con la suscripción de prueba personal del F4B-01.</li>
       </ol>
-      <p class="note">Nunca use datos reales de clientes ni documentos internos en pruebas de IA generativa fuera de los entornos autorizados por el Banco.</p>
+      <p class="note">Use su suscripción de prueba personal solo con los textos ficticios del curso: nunca suba datos de clientes ni documentos internos del Banco.</p>
     </div>
   </div>
 </div></section>
@@ -352,7 +351,7 @@ button.lhi{cursor:pointer}.lhi.on{border-color:var(--or);background:var(--orbg)}
 
 <section class="band" id="lab" data-tab="laboratorio"><div class="wrap">
   <h2>Laboratorio: evaluar y optimizar la recuperación de un RAG</h2>
-  <p>Con 8 documentos de preguntas frecuentes de una entidad financiera inventada y 12 preguntas de prueba, medirá qué tan seguido el recuperador trae el documento correcto (acierto en k) al cambiar la fragmentación, el tipo de búsqueda y k. Corre en su computadora o en un notebook de Fabric. Abra cada paso para ver el código y el resultado esperado.</p>
+  <p>Con 8 documentos de preguntas frecuentes de una entidad financiera inventada y 12 preguntas de prueba, medirá qué tan seguido el recuperador trae el documento correcto (acierto en k) al cambiar la fragmentación, el tipo de búsqueda y k. Los pasos 1 a 6 corren en su computadora o en un notebook de Fabric; los pasos 7 a 9 usan Microsoft Foundry con su suscripción de prueba personal. Abra cada paso para ver el código y el resultado esperado.</p>
   <div class="bar" aria-hidden="true"><i id="lBar"></i></div><p class="note" id="lScore"></p>
   <div class="copyrow"><h3>Script de práctica (Python, textos ficticios)</h3><button class="btn sec" id="csvCopy">Copiar script</button></div>
   <pre id="csv"># Práctica local de recuperación para RAG, sin Azure
@@ -611,16 +610,16 @@ drawQ();
 
 /* ===== Laboratorio ===== */
 const LAB=[
- ['Haga su autodiagnóstico','Dominios 3 a 5.',['En la guía AI-300 califique de 1 a 3 cada habilidad de los dominios 3, 4 y 5.','Marque cuáles se practican en este laboratorio (evaluación y RAG) y cuáles son solo de lectura (Foundry, PTU, ajuste fino).']],
  ['Ejecute el experimento','Cinco configuraciones.',['pip install scikit-learn numpy y guarde el script como rag_local.py.','python rag_local.py','Qué observar: A 0,83 · B 0,83 · C 0,92 · D 0,92 · E 1,0.']],
  ['Interprete A y B','La fragmentación sola no basta.',['Revise las dos preguntas que fallan en A y en B.','Qué observar: “plata del certificado” y “préstamo personal”: el problema es de vocabulario, no de tamaño de fragmento.']],
  ['Interprete C','Recuperación por caracteres.',['Compare C con B: los n-gramas de caracteres reconocen “certificado” en “certificados”.','Qué observar: queda solo la falla de “préstamo personal”.']],
  ['Pruebe la búsqueda híbrida','D y E.',['D combina palabras y caracteres (alfa = 0,5) con k=1: 0,92.','E entrega 2 documentos distintos: 1,0. Anote el costo: el modelo recibe más texto.']],
- ['Arregle con un sinónimo y busque regresiones','Evalúe todo el conjunto.',['Cambie “El crédito personal” por “El crédito o préstamo personal” en el documento personal y repita D.','Qué observar: sigue en 0,92, pero ahora falla “préstamo para comprar casa”: una regresión.']],
- ['Arme un conjunto de evaluación','JSONL.',['Escriba 3 casos en formato JSONL con query, context, response y ground_truth (vea Insumos).','Identifique qué métrica de calidad aplicaría a cada caso.']],
- ['Versione sus prompts','Estructura en Git.',['Diseñe la carpeta prompts/ con v1 y v2 de un prompt de respuesta con citas, y un archivo de resultados por versión.','Escriba el criterio para pasar de v1 a v2.']],
- ['Diseñe la observabilidad','Qué vigilar.',['Liste las métricas de producción: latencia p95, tokens por conversación, errores, groundedness con muestreo y alertas de seguridad.','Defina un umbral y una acción para cada una.']],
- ['Registre la evidencia','Y lo opcional en Foundry.',['Pegue en la hoja Seguimiento la tabla de resultados A a E y su análisis de la regresión.','Opcional, con suscripción autorizada: repita la evaluación en un proyecto de Foundry con un evaluador de groundedness.']]
+ ['Arregle con un sinónimo y busque regresiones','Evalúe todo el conjunto.',['Cambie “El crédito personal” por “El crédito o préstamo personal” y repita D.','Qué observar: sigue en 0,92, pero ahora falla “préstamo para comprar casa”: una regresión.']],
+ ['Arme el conjunto de evaluación','JSONL.',['Cree casos.jsonl con 4 casos (query, context, response, ground_truth) usando los textos del script; vea el detalle.','Incluya a propósito un caso con una respuesta inventada.']],
+ ['Cree el proyecto y despliegue un modelo','Microsoft Foundry.',['En ai.azure.com, con su cuenta de prueba personal, cree un proyecto en un grupo de recursos nuevo (rg-ai300-foundry).','Despliegue el modelo de chat más pequeño y económico disponible del catálogo, con despliegue estándar o serverless.']],
+ ['Compare dos versiones del prompt','Playground y Git.',['En el playground pruebe v1 (responder) y v2 (responder solo con el contexto y decir “no está en los documentos” si falta), con las mismas 4 preguntas.','Guarde v1 y v2 en una carpeta prompts/ de un repositorio Git con sus respuestas.']],
+ ['Evalúe en Foundry','Groundedness y relevancia.',['Evaluation › nueva evaluación con casos.jsonl, evaluadores de groundedness y relevancia, usando su modelo desplegado como juez.','Qué observar: el caso con la respuesta inventada recibe el groundedness más bajo. Los puntajes exactos varían según el modelo juez.']],
+ ['Limpie y registre la evidencia','Crédito y hoja Seguimiento.',['Elimine el grupo de recursos de Foundry al terminar.','Pegue en la hoja Seguimiento la tabla A–E, el análisis de la regresión y la captura de la evaluación.']]
 ];
 const lab=S.lab;
 function labProg(){const n=cnt(lab);$('lBar').style.width=(n/LAB.length*100)+'%';$('lScore').textContent=n+' de '+LAB.length+' pasos completados'}
