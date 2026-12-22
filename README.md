@@ -32,6 +32,7 @@ Material de estudio interactivo para el equipo de analistas y científicos de da
 | F4B-01 · Repaso con la guía de estudio AI-300 | `f4b-01.html` (mods.f4b1) |
 | F4B-02 · GenAIOps: evaluación y RAG | `f4b-02.html` (mods.f4b2) |
 | F4B-03 · Examen AI-300 | `f4b-03.html` (mods.f4b3) |
+| F5-01 · Copilot en Fabric y Power BI | `f5-01.html` (mods.f501) |
 
 Cada página de módulo se navega por pestañas (Inicio, Lecciones, Simuladores, Autoevaluación, Laboratorio, Insumos). Las pestañas se controlan con el atributo `data-tab` de cada sección; los simuladores usan `data-sub`.
 
